@@ -1,0 +1,3399 @@
+{
+ "meta": {
+  "count": 5376,
+  "db_response_time_ms": 63,
+  "page": null,
+  "per_page": 5,
+  "next_cursor": null,
+  "groups_count": null,
+  "x_query": {
+   "oql": "works where has abstract is (true)\n  and retracted is (false)\n  and full text has ((bone or bones) and (milk or milks))\n  and title/abstract has ((bone or bones) and (milk or milks))\n  and type is (article or preprint or review)",
+   "oqo": {
+    "get_rows": "works",
+    "filter_rows": [
+     {
+      "column_id": "has_abstract",
+      "value": true
+     },
+     {
+      "column_id": "is_retracted",
+      "value": false
+     },
+     {
+      "join": "or",
+      "filters": [
+       {
+        "column_id": "fulltext.search",
+        "value": "bone",
+        "operator": "has"
+       },
+       {
+        "column_id": "fulltext.search",
+        "value": "bones",
+        "operator": "has"
+       }
+      ]
+     },
+     {
+      "join": "or",
+      "filters": [
+       {
+        "column_id": "fulltext.search",
+        "value": "milk",
+        "operator": "has"
+       },
+       {
+        "column_id": "fulltext.search",
+        "value": "milks",
+        "operator": "has"
+       }
+      ]
+     },
+     {
+      "join": "or",
+      "filters": [
+       {
+        "column_id": "title_and_abstract.search",
+        "value": "bone",
+        "operator": "has"
+       },
+       {
+        "column_id": "title_and_abstract.search",
+        "value": "bones",
+        "operator": "has"
+       }
+      ]
+     },
+     {
+      "join": "or",
+      "filters": [
+       {
+        "column_id": "title_and_abstract.search",
+        "value": "milk",
+        "operator": "has"
+       },
+       {
+        "column_id": "title_and_abstract.search",
+        "value": "milks",
+        "operator": "has"
+       }
+      ]
+     },
+     {
+      "join": "or",
+      "filters": [
+       {
+        "column_id": "type",
+        "value": "article"
+       },
+       {
+        "column_id": "type",
+        "value": "preprint"
+       },
+       {
+        "column_id": "type",
+        "value": "review"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "/works?filter=has_abstract:true,is_retracted:false,fulltext.search:bone|bones,fulltext.search:milk|milks,title_and_abstract.search:bone|bones,title_and_abstract.search:milk|milks,type:article|preprint|review&per_page=5&cursor=%2A"
+  },
+  "cost_usd": 0.001
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2137266781",
+   "doi": "https://doi.org/10.1210/edrv.22.4.0437",
+   "title": "Vitamin D Deficiency and Secondary Hyperparathyroidism in the Elderly: Consequences for Bone Loss and Fractures and Therapeutic Implications",
+   "publication_year": 2001,
+   "primary_location": {
+    "source": {
+     "display_name": "Endocrine Reviews"
+    }
+   },
+   "type": "article",
+   "cited_by_count": 1947,
+   "abstract_inverted_index": {
+    "Vitamin": [
+     0,
+     72,
+     154,
+     177,
+     195
+    ],
+    "D": [
+     1,
+     70,
+     73,
+     100,
+     135,
+     141
+    ],
+    "deficiency": [
+     2,
+     74
+    ],
+    "is": [
+     3,
+     22,
+     78,
+     144,
+     197
+    ],
+    "common": [
+     4,
+     80
+    ],
+    "in": [
+     5,
+     9,
+     13,
+     26,
+     37,
+     75,
+     81,
+     98,
+     126,
+     191,
+     199,
+     207,
+     211
+    ],
+    "the": [
+     6,
+     10,
+     38,
+     59,
+     68,
+     76,
+     82,
+     89,
+     161,
+     183
+    ],
+    "elderly,": [
+     7,
+     201
+    ],
+    "especially": [
+     8
+    ],
+    "housebound": [
+     11,
+     200
+    ],
+    "and": [
+     12,
+     53,
+     93,
+     111,
+     113,
+     121,
+     137,
+     152,
+     170,
+     179,
+     187,
+     202
+    ],
+    "geriatric": [
+     14
+    ],
+    "patients.": [
+     15
+    ],
+    "The": [
+     16,
+     32,
+     61
+    ],
+    "establishment": [
+     17
+    ],
+    "of": [
+     18,
+     34,
+     42,
+     58,
+     67,
+     91,
+     95,
+     133,
+     160,
+     167,
+     173,
+     185
+    ],
+    "strict": [
+     19
+    ],
+    "diagnostic": [
+     20
+    ],
+    "criteria": [
+     21
+    ],
+    "hampered": [
+     23
+    ],
+    "by": [
+     24,
+     146
+    ],
+    "differences": [
+     25
+    ],
+    "assay": [
+     27
+    ],
+    "methods": [
+     28
+    ],
+    "for": [
+     29
+    ],
+    "25-hydroxyvitamin": [
+     30
+    ],
+    "D.": [
+     31
+    ],
+    "synthesis": [
+     33
+    ],
+    "vitamin": [
+     35,
+     69,
+     99,
+     134,
+     140
+    ],
+    "D3": [
+     36,
+     155,
+     178,
+     196
+    ],
+    "skin": [
+     39
+    ],
+    "under": [
+     40
+    ],
+    "influence": [
+     41
+    ],
+    "UV": [
+     43,
+     147
+    ],
+    "light": [
+     44,
+     148
+    ],
+    "decreases": [
+     45
+    ],
+    "with": [
+     46
+    ],
+    "aging": [
+     47
+    ],
+    "due": [
+     48,
+     87
+    ],
+    "to": [
+     49,
+     88
+    ],
+    "insufficient": [
+     50
+    ],
+    "sunlight": [
+     51
+    ],
+    "exposure,": [
+     52,
+     149
+    ],
+    "a": [
+     54,
+     64,
+     158,
+     165
+    ],
+    "decreased": [
+     55
+    ],
+    "functional": [
+     56
+    ],
+    "capacity": [
+     57
+    ],
+    "skin.": [
+     60
+    ],
+    "diet": [
+     62,
+     124
+    ],
+    "contains": [
+     63
+    ],
+    "minor": [
+     65
+    ],
+    "part": [
+     66
+    ],
+    "requirement.": [
+     71
+    ],
+    "elderly": [
+     77
+    ],
+    "less": [
+     79
+    ],
+    "United": [
+     83
+    ],
+    "States": [
+     84
+    ],
+    "than": [
+     85
+    ],
+    "elsewhere": [
+     86
+    ],
+    "fortification": [
+     90
+    ],
+    "milk": [
+     92
+    ],
+    "use": [
+     94
+    ],
+    "supplements.": [
+     96,
+     153
+    ],
+    "Deficiency": [
+     97
+    ],
+    "causes": [
+     101,
+     157
+    ],
+    "secondary": [
+     102
+    ],
+    "hyperparathyroidism,": [
+     103
+    ],
+    "high": [
+     104
+    ],
+    "bone": [
+     105,
+     107,
+     168,
+     174
+    ],
+    "turnover,": [
+     106,
+     169
+    ],
+    "loss,": [
+     108
+    ],
+    "mineralization": [
+     109
+    ],
+    "defects,": [
+     110
+    ],
+    "hip": [
+     112,
+     186,
+     208
+    ],
+    "other": [
+     114,
+     188
+    ],
+    "fractures.": [
+     115
+    ],
+    "Less": [
+     116
+    ],
+    "certain": [
+     117
+    ],
+    "consequences": [
+     118
+    ],
+    "include": [
+     119
+    ],
+    "myopathy": [
+     120
+    ],
+    "falls.": [
+     122
+    ],
+    "A": [
+     123
+    ],
+    "low": [
+     125
+    ],
+    "calcium": [
+     127,
+     180
+    ],
+    "may": [
+     128,
+     181,
+     204
+    ],
+    "cause": [
+     129
+    ],
+    "an": [
+     130,
+     171
+    ],
+    "increased": [
+     131
+    ],
+    "turnover": [
+     132
+    ],
+    "metabolites": [
+     136
+    ],
+    "thereby": [
+     138
+    ],
+    "aggravate": [
+     139
+    ],
+    "deficiency.": [
+     142
+    ],
+    "Prevention": [
+     143
+    ],
+    "feasible": [
+     145
+    ],
+    "food": [
+     150
+    ],
+    "fortification,": [
+     151
+    ],
+    "supplementation": [
+     156
+    ],
+    "decrease": [
+     159,
+     166,
+     182
+    ],
+    "serum": [
+     162
+    ],
+    "PTH": [
+     163
+    ],
+    "concentration,": [
+     164
+    ],
+    "increase": [
+     172
+    ],
+    "mineral": [
+     175
+    ],
+    "density.": [
+     176
+    ],
+    "incidence": [
+     184
+    ],
+    "peripheral": [
+     189
+    ],
+    "fractures": [
+     190
+    ],
+    "nursing": [
+     192
+    ],
+    "home": [
+     193
+    ],
+    "residents.": [
+     194
+    ],
+    "recommended": [
+     198
+    ],
+    "it": [
+     203
+    ],
+    "be": [
+     205
+    ],
+    "cost-effective": [
+     206
+    ],
+    "fracture": [
+     209
+    ],
+    "prevention": [
+     210
+    ],
+    "selected": [
+     212
+    ],
+    "risk": [
+     213
+    ],
+    "groups.": [
+     214
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2137266781",
+    "doi": "https://doi.org/10.1210/edrv.22.4.0437",
+    "mag": "2137266781",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/11493580"
+   }
+  },
+  {
+   "id": "https://openalex.org/W2004493960",
+   "doi": "https://doi.org/10.1136/bmj.315.7118.1255",
+   "title": "Milk intake and bone mineral acquisition in adolescent girls: randomised, controlled intervention trial",
+   "publication_year": 1997,
+   "primary_location": {
+    "source": {
+     "display_name": "BMJ"
+    }
+   },
+   "type": "article",
+   "cited_by_count": 629,
+   "abstract_inverted_index": {
+    "Abstract": [
+     0
+    ],
+    "Objectives:": [
+     1
+    ],
+    "To": [
+     2
+    ],
+    "investigate": [
+     3
+    ],
+    "the": [
+     4,
+     115,
+     141,
+     145,
+     148,
+     194,
+     213,
+     218,
+     275
+    ],
+    "effect": [
+     5
+    ],
+    "of": [
+     6,
+     46,
+     84,
+     94,
+     154,
+     166,
+     206,
+     243,
+     257,
+     274
+    ],
+    "milk": [
+     7,
+     51,
+     118,
+     202,
+     214,
+     228,
+     297,
+     320
+    ],
+    "supplementation": [
+     8
+    ],
+    "on": [
+     9,
+     132
+    ],
+    "total": [
+     10
+    ],
+    "body": [
+     11,
+     61,
+     186
+    ],
+    "bone": [
+     12,
+     62,
+     66,
+     85,
+     88,
+     155,
+     169,
+     232,
+     245,
+     266,
+     291,
+     307,
+     328
+    ],
+    "mineral": [
+     13,
+     63,
+     67,
+     156,
+     170,
+     233,
+     292,
+     308
+    ],
+    "acquisition": [
+     14,
+     234,
+     293
+    ],
+    "in": [
+     15,
+     39,
+     125,
+     180,
+     182,
+     212,
+     235,
+     282,
+     296,
+     303,
+     306
+    ],
+    "adolescent": [
+     16,
+     236,
+     300
+    ],
+    "girls.": [
+     17
+    ],
+    "Design:": [
+     18
+    ],
+    "18": [
+     19,
+     55,
+     311
+    ],
+    "month,": [
+     20
+    ],
+    "open": [
+     21
+    ],
+    "randomised": [
+     22
+    ],
+    "intervention": [
+     23,
+     129,
+     149,
+     316
+    ],
+    "trial.": [
+     24,
+     116,
+     142
+    ],
+    "Subjects:": [
+     25
+    ],
+    "82": [
+     26
+    ],
+    "white": [
+     27
+    ],
+    "girls": [
+     28,
+     237,
+     301
+    ],
+    "aged": [
+     29
+    ],
+    "12.2": [
+     30
+    ],
+    "(SD": [
+     31
+    ],
+    "0.3)": [
+     32
+    ],
+    "years,": [
+     33
+    ],
+    "recruited": [
+     34
+    ],
+    "from": [
+     35
+    ],
+    "four": [
+     36
+    ],
+    "secondary": [
+     37
+    ],
+    "schools": [
+     38
+    ],
+    "Sheffield.": [
+     40
+    ],
+    "Intervention:": [
+     41
+    ],
+    "568": [
+     42
+    ],
+    "ml": [
+     43,
+     124,
+     137
+    ],
+    "(one": [
+     44
+    ],
+    "pint)": [
+     45
+    ],
+    "whole": [
+     47
+    ],
+    "or": [
+     48
+    ],
+    "reduced": [
+     49
+    ],
+    "fat": [
+     50,
+     189
+    ],
+    "per": [
+     52
+    ],
+    "day": [
+     53,
+     139
+    ],
+    "for": [
+     54,
+     290
+    ],
+    "months.": [
+     56
+    ],
+    "Main": [
+     57
+    ],
+    "outcome": [
+     58
+    ],
+    "measures:": [
+     59
+    ],
+    "Total": [
+     60
+    ],
+    "content": [
+     64,
+     171
+    ],
+    "and": [
+     65,
+     98,
+     168,
+     188,
+     238
+    ],
+    "density": [
+     68,
+     157
+    ],
+    "measured": [
+     69
+    ],
+    "by": [
+     70,
+     201
+    ],
+    "dual": [
+     71
+    ],
+    "energy": [
+     72
+    ],
+    "x": [
+     73
+    ],
+    "ray": [
+     74
+    ],
+    "absorptiometry.": [
+     75
+    ],
+    "Outcome": [
+     76
+    ],
+    "measures": [
+     77,
+     164,
+     279
+    ],
+    "to": [
+     78,
+     101
+    ],
+    "evaluate": [
+     79
+    ],
+    "mechanism": [
+     80
+    ],
+    "included": [
+     81
+    ],
+    "biochemical": [
+     82
+    ],
+    "markers": [
+     83
+    ],
+    "turnover": [
+     86,
+     197
+    ],
+    "(osteocalcin,": [
+     87
+    ],
+    "alkaline": [
+     89
+    ],
+    "phosphatase,": [
+     90
+    ],
+    "deoxypyridinoline,": [
+     91
+    ],
+    "N": [
+     92
+    ],
+    "-telopeptide": [
+     93
+    ],
+    "type": [
+     95
+    ],
+    "I": [
+     96,
+     210
+    ],
+    "collagen),": [
+     97
+    ],
+    "hormones": [
+     99
+    ],
+    "important": [
+     100,
+     277
+    ],
+    "skeletal": [
+     102,
+     269
+    ],
+    "growth": [
+     103,
+     108,
+     208
+    ],
+    "(parathyroid": [
+     104
+    ],
+    "hormone,": [
+     105
+    ],
+    "oestradiol,": [
+     106
+    ],
+    "insulin-like": [
+     107,
+     207
+    ],
+    "factor": [
+     109,
+     209
+    ],
+    "I).": [
+     110
+    ],
+    "Results:": [
+     111
+    ],
+    "80": [
+     112
+    ],
+    "subjects": [
+     113
+    ],
+    "completed": [
+     114
+    ],
+    "Daily": [
+     117
+    ],
+    "intake": [
+     119
+    ],
+    "at": [
+     120,
+     268
+    ],
+    "baseline": [
+     121
+    ],
+    "averaged": [
+     122
+    ],
+    "150": [
+     123
+    ],
+    "both": [
+     126
+    ],
+    "groups.": [
+     127,
+     195
+    ],
+    "The": [
+     128
+    ],
+    "group": [
+     130,
+     150,
+     215,
+     220
+    ],
+    "consumed,": [
+     131
+    ],
+    "average,": [
+     133
+    ],
+    "an": [
+     134,
+     261,
+     310
+    ],
+    "additional": [
+     135
+    ],
+    "300": [
+     136
+    ],
+    "a": [
+     138,
+     251,
+     287
+    ],
+    "throughout": [
+     140
+    ],
+    "Compared": [
+     143
+    ],
+    "with": [
+     144,
+     217,
+     325
+    ],
+    "control": [
+     146,
+     219
+    ],
+    "group,": [
+     147
+    ],
+    "had": [
+     151
+    ],
+    "greater": [
+     152
+    ],
+    "increases": [
+     153
+    ],
+    "(9.6%": [
+     158
+    ],
+    "v": [
+     159,
+     173,
+     222
+    ],
+    "8.5": [
+     160
+    ],
+    "%,": [
+     161,
+     175,
+     224
+    ],
+    "P=0.017;": [
+     162
+    ],
+    "repeated": [
+     163
+    ],
+    "analysis": [
+     165
+    ],
+    "variance)": [
+     167
+    ],
+    "(27.0%": [
+     172
+    ],
+    "24.1": [
+     174
+    ],
+    "P=0.009).": [
+     176
+    ],
+    "No": [
+     177
+    ],
+    "significant": [
+     178,
+     304
+    ],
+    "differences": [
+     179
+    ],
+    "increments": [
+     181
+    ],
+    "height,": [
+     183
+    ],
+    "weight,": [
+     184
+    ],
+    "lean": [
+     185
+    ],
+    "mass,": [
+     187
+    ],
+    "mass": [
+     190,
+     267,
+     329
+    ],
+    "were": [
+     191
+    ],
+    "observed": [
+     192
+    ],
+    "between": [
+     193
+    ],
+    "Bone": [
+     196
+    ],
+    "was": [
+     198
+    ],
+    "not": [
+     199
+    ],
+    "affected": [
+     200
+    ],
+    "supplementation.": [
+     203
+    ],
+    "Serum": [
+     204
+    ],
+    "concentrations": [
+     205
+    ],
+    "increased": [
+     211,
+     319
+    ],
+    "compared": [
+     216
+    ],
+    "(35%": [
+     221
+    ],
+    "25": [
+     223
+    ],
+    "P=0.02).": [
+     225
+    ],
+    "Conclusion:": [
+     226
+    ],
+    "Increased": [
+     227
+    ],
+    "consumption": [
+     229,
+     298,
+     321
+    ],
+    "significantly": [
+     230
+    ],
+    "enhances": [
+     231
+    ],
+    "could": [
+     239
+    ],
+    "favourably": [
+     240
+    ],
+    "modify": [
+     241
+    ],
+    "attainment": [
+     242
+    ],
+    "peak": [
+     244,
+     265,
+     327
+    ],
+    "mass.": [
+     246
+    ],
+    "Key": [
+     247
+    ],
+    "messages": [
+     248
+    ],
+    "Osteoporosis": [
+     249
+    ],
+    "is": [
+     250,
+     286
+    ],
+    "major": [
+     252
+    ],
+    "public": [
+     253
+    ],
+    "health": [
+     254
+    ],
+    "problem;": [
+     255
+    ],
+    "40%": [
+     256
+    ],
+    "women": [
+     258
+    ],
+    "will": [
+     259
+    ],
+    "sustain": [
+     260
+    ],
+    "osteoporotic": [
+     262
+    ],
+    "fracture": [
+     263,
+     281
+    ],
+    "Maximising": [
+     264
+    ],
+    "maturity": [
+     270
+    ],
+    "may": [
+     271,
+     322
+    ],
+    "be": [
+     272,
+     323
+    ],
+    "one": [
+     273
+    ],
+    "most": [
+     276
+    ],
+    "protective": [
+     278
+    ],
+    "against": [
+     280
+    ],
+    "later": [
+     283
+    ],
+    "life": [
+     284
+    ],
+    "Adolescence": [
+     285
+    ],
+    "critical": [
+     288
+    ],
+    "time": [
+     289
+    ],
+    "An": [
+     294
+    ],
+    "increase": [
+     295
+    ],
+    "among": [
+     299
+    ],
+    "resulted": [
+     302
+    ],
+    "gains": [
+     305
+    ],
+    "over": [
+     309
+    ],
+    "month": [
+     312
+    ],
+    "period": [
+     313
+    ],
+    "This": [
+     314
+    ],
+    "simple": [
+     315
+    ],
+    "indicates": [
+     317
+    ],
+    "that": [
+     318
+    ],
+    "associated": [
+     324
+    ],
+    "higher": [
+     326
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2004493960",
+    "doi": "https://doi.org/10.1136/bmj.315.7118.1255",
+    "mag": "2004493960",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/9390050"
+   }
+  },
+  {
+   "id": "https://openalex.org/W2325502017",
+   "doi": "https://doi.org/10.1056/nejm199207093270204",
+   "title": "Calcium Supplementation and Increases in Bone Mineral Density in Children",
+   "publication_year": 1992,
+   "primary_location": {
+    "source": {
+     "display_name": "New England Journal of Medicine"
+    }
+   },
+   "type": "article",
+   "cited_by_count": 1080,
+   "abstract_inverted_index": {
+    "BACKGROUND:": [
+     0
+    ],
+    "Increased": [
+     1
+    ],
+    "dietary": [
+     2,
+     316,
+     323
+    ],
+    "intake": [
+     3,
+     157,
+     317
+    ],
+    "of": [
+     4,
+     32,
+     43,
+     57,
+     60,
+     65,
+     78,
+     158,
+     168,
+     274,
+     318,
+     330,
+     349
+    ],
+    "calcium": [
+     5,
+     10,
+     41,
+     61,
+     66,
+     156,
+     172,
+     319,
+     325
+    ],
+    "during": [
+     6
+    ],
+    "childhood,": [
+     7
+    ],
+    "usually": [
+     8
+    ],
+    "as": [
+     9,
+     99
+    ],
+    "in": [
+     11,
+     19,
+     23,
+     27,
+     75,
+     121,
+     139,
+     143,
+     207,
+     217,
+     220,
+     249,
+     269,
+     282,
+     332
+    ],
+    "milk,": [
+     12,
+     44
+    ],
+    "is": [
+     13,
+     25,
+     37,
+     46
+    ],
+    "associated": [
+     14
+    ],
+    "with": [
+     15
+    ],
+    "increased": [
+     16,
+     327,
+     345
+    ],
+    "bone": [
+     17,
+     72,
+     208,
+     221,
+     333,
+     341
+    ],
+    "mass": [
+     18,
+     24
+    ],
+    "adulthood;": [
+     20
+    ],
+    "the": [
+     21,
+     29,
+     35,
+     40,
+     58,
+     103,
+     108,
+     122,
+     140,
+     144,
+     159,
+     169,
+     180,
+     186,
+     189,
+     197,
+     199,
+     218,
+     250,
+     267,
+     270,
+     283,
+     293,
+     303,
+     321,
+     328,
+     337,
+     347
+    ],
+    "increase": [
+     22,
+     36,
+     219,
+     331
+    ],
+    "important": [
+     26
+    ],
+    "modifying": [
+     28
+    ],
+    "later": [
+     30
+    ],
+    "risk": [
+     31,
+     348
+    ],
+    "fracture.": [
+     33
+    ],
+    "Whether": [
+     34
+    ],
+    "due": [
+     38
+    ],
+    "to": [
+     39,
+     91,
+     233,
+     245,
+     261
+    ],
+    "content": [
+     42
+    ],
+    "however,": [
+     45
+    ],
+    "not": [
+     47
+    ],
+    "certain.": [
+     48
+    ],
+    "METHODS:": [
+     49
+    ],
+    "We": [
+     50
+    ],
+    "conducted": [
+     51
+    ],
+    "a": [
+     52,
+     100
+    ],
+    "three-year,": [
+     53
+    ],
+    "double-blind,": [
+     54
+    ],
+    "placebo-controlled": [
+     55
+    ],
+    "trial": [
+     56
+    ],
+    "effect": [
+     59
+    ],
+    "supplementation": [
+     62,
+     326
+    ],
+    "(1000": [
+     63
+    ],
+    "mg": [
+     64,
+     176,
+     178,
+     184
+    ],
+    "citrate": [
+     67
+    ],
+    "malate": [
+     68
+    ],
+    "per": [
+     69
+    ],
+    "day)": [
+     70
+    ],
+    "on": [
+     71
+    ],
+    "mineral": [
+     73,
+     111,
+     209,
+     222,
+     334
+    ],
+    "density": [
+     74,
+     112,
+     210,
+     342
+    ],
+    "70": [
+     76
+    ],
+    "pairs": [
+     77,
+     106,
+     192,
+     295
+    ],
+    "identical": [
+     79
+    ],
+    "twins": [
+     80,
+     160,
+     170,
+     200,
+     304
+    ],
+    "(mean": [
+     81,
+     215
+    ],
+    "[+/-": [
+     82
+    ],
+    "SD]": [
+     83
+    ],
+    "age,": [
+     84
+    ],
+    "10": [
+     85
+    ],
+    "+/-": [
+     86
+    ],
+    "2": [
+     87
+    ],
+    "years;": [
+     88,
+     266
+    ],
+    "range,": [
+     89
+    ],
+    "6": [
+     90
+    ],
+    "14).": [
+     92
+    ],
+    "In": [
+     93,
+     311
+    ],
+    "each": [
+     94
+    ],
+    "pair,": [
+     95
+    ],
+    "one": [
+     96
+    ],
+    "twin": [
+     97,
+     191
+    ],
+    "served": [
+     98
+    ],
+    "control": [
+     101
+    ],
+    "for": [
+     102
+    ],
+    "other;": [
+     104
+    ],
+    "45": [
+     105
+    ],
+    "completed": [
+     107
+    ],
+    "study.": [
+     109
+    ],
+    "Bone": [
+     110
+    ],
+    "was": [
+     113,
+     163,
+     174
+    ],
+    "measured": [
+     114
+    ],
+    "by": [
+     115
+    ],
+    "photon": [
+     116
+    ],
+    "absorptiometry": [
+     117
+    ],
+    "at": [
+     118,
+     136,
+     211,
+     272
+    ],
+    "two": [
+     119,
+     273
+    ],
+    "sites": [
+     120,
+     138,
+     214,
+     277
+    ],
+    "radius": [
+     123
+    ],
+    "(at": [
+     124,
+     146
+    ],
+    "base": [
+     125,
+     147
+    ],
+    "line,": [
+     126
+    ],
+    "six": [
+     127
+    ],
+    "months,": [
+     128
+    ],
+    "and": [
+     129,
+     132,
+     135,
+     142,
+     149,
+     166,
+     182,
+     248,
+     346
+    ],
+    "one,": [
+     130
+    ],
+    "two,": [
+     131
+    ],
+    "three": [
+     133,
+     137,
+     150,
+     265,
+     275
+    ],
+    "years)": [
+     134
+    ],
+    "hip": [
+     141
+    ],
+    "spine": [
+     145,
+     252
+    ],
+    "line": [
+     148
+    ],
+    "years).": [
+     151
+    ],
+    "RESULTS:": [
+     152
+    ],
+    "The": [
+     153
+    ],
+    "mean": [
+     154
+    ],
+    "daily": [
+     155
+    ],
+    "given": [
+     161,
+     171,
+     201,
+     305
+    ],
+    "placebo": [
+     162
+    ],
+    "908": [
+     164
+    ],
+    "mg,": [
+     165
+    ],
+    "that": [
+     167
+    ],
+    "supplements": [
+     173,
+     202,
+     306
+    ],
+    "1612": [
+     175
+    ],
+    "(894": [
+     177
+    ],
+    "from": [
+     179,
+     185
+    ],
+    "diet": [
+     181
+    ],
+    "718": [
+     183
+    ],
+    "supplement).": [
+     187
+    ],
+    "Among": [
+     188,
+     292
+    ],
+    "22": [
+     190
+    ],
+    "who": [
+     193,
+     296
+    ],
+    "were": [
+     194,
+     301
+    ],
+    "prepubertal": [
+     195,
+     312
+    ],
+    "throughout": [
+     196
+    ],
+    "study,": [
+     198
+    ],
+    "had": [
+     203
+    ],
+    "significantly": [
+     204
+    ],
+    "greater": [
+     205,
+     288
+    ],
+    "increases": [
+     206,
+     271
+    ],
+    "both": [
+     212
+    ],
+    "radial": [
+     213
+    ],
+    "difference": [
+     216
+    ],
+    "density:": [
+     223
+    ],
+    "midshaft": [
+     224
+    ],
+    "radius,": [
+     225,
+     237
+    ],
+    "5.1": [
+     226
+    ],
+    "percent": [
+     227,
+     229,
+     239,
+     241,
+     255,
+     257
+    ],
+    "[95": [
+     228,
+     240,
+     256
+    ],
+    "confidence": [
+     230,
+     242,
+     258
+    ],
+    "interval,": [
+     231,
+     243,
+     259
+    ],
+    "1.5": [
+     232
+    ],
+    "8.7": [
+     234
+    ],
+    "percent];": [
+     235
+    ],
+    "distal": [
+     236
+    ],
+    "3.8": [
+     238
+    ],
+    "1.4": [
+     244
+    ],
+    "6.2": [
+     246
+    ],
+    "percent])": [
+     247,
+     263
+    ],
+    "lumbar": [
+     251
+    ],
+    "(increase,": [
+     253
+    ],
+    "2.8": [
+     254
+    ],
+    "1.1": [
+     260
+    ],
+    "4.5": [
+     262
+    ],
+    "after": [
+     264
+    ],
+    "differences": [
+     268
+    ],
+    "femoral": [
+     276,
+     284
+    ],
+    "approached": [
+     278
+    ],
+    "significance": [
+     279
+    ],
+    "(Ward's": [
+     280
+    ],
+    "triangle": [
+     281
+    ],
+    "neck,": [
+     285
+    ],
+    "2.9": [
+     286
+    ],
+    "percent;": [
+     287
+    ],
+    "trochanter,": [
+     289
+    ],
+    "3.5": [
+     290
+    ],
+    "percent).": [
+     291
+    ],
+    "23": [
+     294
+    ],
+    "went": [
+     297
+    ],
+    "through": [
+     298
+    ],
+    "puberty": [
+     299
+    ],
+    "or": [
+     300
+    ],
+    "postpubertal,": [
+     302
+    ],
+    "received": [
+     307
+    ],
+    "no": [
+     308
+    ],
+    "benefit.": [
+     309
+    ],
+    "CONCLUSIONS:": [
+     310
+    ],
+    "children": [
+     313
+    ],
+    "whose": [
+     314
+    ],
+    "average": [
+     315
+    ],
+    "approximated": [
+     320
+    ],
+    "recommended": [
+     322
+    ],
+    "allowance,": [
+     324
+    ],
+    "rate": [
+     329
+    ],
+    "density.": [
+     335
+    ],
+    "If": [
+     336
+    ],
+    "gain": [
+     338
+    ],
+    "persists,": [
+     339
+    ],
+    "peak": [
+     340
+    ],
+    "should": [
+     343
+    ],
+    "be": [
+     344
+    ],
+    "fracture": [
+     350
+    ],
+    "reduced.": [
+     351
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2325502017",
+    "doi": "https://doi.org/10.1056/nejm199207093270204",
+    "mag": "2325502017",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/1603140"
+   }
+  },
+  {
+   "id": "https://openalex.org/W2035503846",
+   "doi": "https://doi.org/10.1002/jbmr.5650100711",
+   "title": "The effects of calcium supplementation (milk powder or tablets) and exercise on bone density in postmenopausal women",
+   "publication_year": 1995,
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Bone and Mineral Research"
+    }
+   },
+   "type": "article",
+   "cited_by_count": 339,
+   "abstract_inverted_index": {
+    "The": [
+     0,
+     50,
+     80,
+     231
+    ],
+    "etiology": [
+     1
+    ],
+    "of": [
+     2,
+     11,
+     34,
+     56,
+     65,
+     88,
+     119,
+     189,
+     286,
+     293
+    ],
+    "age-related": [
+     3
+    ],
+    "bone": [
+     4,
+     190,
+     238,
+     287,
+     326
+    ],
+    "loss": [
+     5,
+     191,
+     239,
+     288,
+     327
+    ],
+    "is": [
+     6
+    ],
+    "unclear": [
+     7
+    ],
+    "but": [
+     8
+    ],
+    "both": [
+     9
+    ],
+    "lack": [
+     10
+    ],
+    "exercise": [
+     12,
+     39,
+     78,
+     81,
+     91,
+     142,
+     147,
+     234,
+     273
+    ],
+    "and": [
+     13,
+     38,
+     71,
+     76,
+     94,
+     116,
+     149,
+     151,
+     171,
+     201,
+     208,
+     233,
+     255,
+     262,
+     272,
+     300,
+     307
+    ],
+    "dietary": [
+     14,
+     36
+    ],
+    "calcium": [
+     15,
+     37,
+     67,
+     72,
+     160,
+     180,
+     198,
+     200,
+     232,
+     248,
+     252,
+     254,
+     271,
+     276,
+     297,
+     299
+    ],
+    "deficiency": [
+     16
+    ],
+    "have": [
+     17
+    ],
+    "been": [
+     18
+    ],
+    "implicated": [
+     19
+    ],
+    "in": [
+     20,
+     40,
+     187,
+     283,
+     332
+    ],
+    "its": [
+     21
+    ],
+    "causation.": [
+     22
+    ],
+    "This": [
+     23
+    ],
+    "2-year": [
+     24
+    ],
+    "randomized": [
+     25,
+     53
+    ],
+    "placebo-controlled": [
+     26
+    ],
+    "study": [
+     27
+    ],
+    "was": [
+     28,
+     135,
+     143,
+     279,
+     323
+    ],
+    "designed": [
+     29
+    ],
+    "to": [
+     30,
+     84,
+     123,
+     156
+    ],
+    "examine": [
+     31,
+     157
+    ],
+    "the": [
+     32,
+     110,
+     120,
+     124,
+     179,
+     183,
+     193,
+     227,
+     241,
+     284,
+     290,
+     294,
+     329
+    ],
+    "effects": [
+     33,
+     158
+    ],
+    "increased": [
+     35
+    ],
+    "168": [
+     41
+    ],
+    "women": [
+     42
+    ],
+    "who": [
+     43
+    ],
+    "were": [
+     44,
+     52,
+     95,
+     127,
+     154,
+     165
+    ],
+    "more": [
+     45,
+     98
+    ],
+    "than": [
+     46,
+     100
+    ],
+    "10": [
+     47
+    ],
+    "years": [
+     48
+    ],
+    "postmenopausal.": [
+     49
+    ],
+    "subjects": [
+     51
+    ],
+    "into": [
+     54
+    ],
+    "one": [
+     55
+    ],
+    "4": [
+     57,
+     86
+    ],
+    "groups:": [
+     58
+    ],
+    "placebo,": [
+     59
+    ],
+    "milk": [
+     60,
+     184,
+     203,
+     257,
+     302
+    ],
+    "powder": [
+     61,
+     185,
+     204,
+     258,
+     303
+    ],
+    "containing": [
+     62
+    ],
+    "1": [
+     63,
+     69,
+     74
+    ],
+    "g": [
+     64
+    ],
+    "calcium,": [
+     66
+    ],
+    "tablets": [
+     68,
+     73,
+     181
+    ],
+    "g/night,": [
+     70
+    ],
+    "g/night": [
+     75
+    ],
+    "an": [
+     77,
+     146
+    ],
+    "regimen.": [
+     79
+    ],
+    "group": [
+     82,
+     235
+    ],
+    "aimed": [
+     83
+    ],
+    "undertake": [
+     85
+    ],
+    "h": [
+     87
+    ],
+    "extra": [
+     89
+    ],
+    "weight-bearing": [
+     90
+    ],
+    "per": [
+     92,
+     210,
+     264,
+     309
+    ],
+    "week": [
+     93
+    ],
+    "undertaking": [
+     96
+    ],
+    "10%": [
+     97
+    ],
+    "activity": [
+     99
+    ],
+    "other": [
+     101
+    ],
+    "groups": [
+     102,
+     219,
+     318
+    ],
+    "at": [
+     103,
+     109,
+     129,
+     192,
+     226,
+     240,
+     289,
+     328
+    ],
+    "2": [
+     104
+    ],
+    "years.": [
+     105
+    ],
+    "Bone": [
+     106
+    ],
+    "mineral": [
+     107
+    ],
+    "density": [
+     108
+    ],
+    "lumbar": [
+     111
+    ],
+    "spine,": [
+     112
+    ],
+    "three": [
+     113
+    ],
+    "hip": [
+     114,
+     195,
+     229
+    ],
+    "sites,": [
+     115
+    ],
+    "two": [
+     117
+    ],
+    "sites": [
+     118
+    ],
+    "tibia": [
+     121,
+     295
+    ],
+    "close": [
+     122
+    ],
+    "ankle": [
+     125
+    ],
+    "joint": [
+     126
+    ],
+    "measured": [
+     128
+    ],
+    "6": [
+     130
+    ],
+    "month": [
+     131
+    ],
+    "intervals.": [
+     132
+    ],
+    "Dietary": [
+     133
+    ],
+    "intake": [
+     134
+    ],
+    "evaluated": [
+     136,
+     144
+    ],
+    "by": [
+     137,
+     145,
+     177
+    ],
+    "a": [
+     138,
+     280
+    ],
+    "weighed": [
+     139
+    ],
+    "food": [
+     140
+    ],
+    "record,": [
+     141
+    ],
+    "diary,": [
+     148
+    ],
+    "blood": [
+     150
+    ],
+    "urine": [
+     152
+    ],
+    "samples": [
+     153
+    ],
+    "obtained": [
+     155
+    ],
+    "on": [
+     159
+    ],
+    "homeostasis.": [
+     161
+    ],
+    "Individual": [
+     162
+    ],
+    "data": [
+     163
+    ],
+    "points": [
+     164
+    ],
+    "compared": [
+     166,
+     220,
+     246,
+     274,
+     319
+    ],
+    "using": [
+     167
+    ],
+    "repeated": [
+     168
+    ],
+    "measures": [
+     169
+    ],
+    "ANOVA": [
+     170
+    ],
+    "least": [
+     172
+    ],
+    "squares": [
+     173
+    ],
+    "regression.": [
+     174
+    ],
+    "Calcium": [
+     175
+    ],
+    "supplementation": [
+     176,
+     218,
+     249,
+     317
+    ],
+    "either": [
+     178
+    ],
+    "or": [
+     182
+    ],
+    "resulted": [
+     186
+    ],
+    "cessation": [
+     188
+    ],
+    "intertrochanteric": [
+     194
+    ],
+    "site": [
+     196,
+     244,
+     292,
+     331
+    ],
+    "(placebo,": [
+     197,
+     251,
+     296
+    ],
+    "tablets,": [
+     199,
+     253,
+     298
+    ],
+    "exercise,": [
+     202,
+     256,
+     301
+    ],
+    "-0.81,": [
+     205
+    ],
+    "+0.17,": [
+     206
+    ],
+    "+0.23,": [
+     207
+    ],
+    "+0.07%": [
+     209
+    ],
+    "year,": [
+     211,
+     265,
+     310
+    ],
+    "respectively;": [
+     212,
+     266,
+     311
+    ],
+    "p": [
+     213,
+     267,
+     312
+    ],
+    "<": [
+     214,
+     268,
+     313
+    ],
+    "0.05": [
+     215,
+     269,
+     314
+    ],
+    "for": [
+     216,
+     270,
+     315
+    ],
+    "all": [
+     217,
+     316
+    ],
+    "with": [
+     221,
+     223,
+     247,
+     275,
+     320
+    ],
+    "placebo)": [
+     222
+    ],
+    "similar": [
+     224
+    ],
+    "results": [
+     225
+    ],
+    "trochanteric": [
+     228
+    ],
+    "site.": [
+     230
+    ],
+    "had": [
+     236
+    ],
+    "less": [
+     237
+    ],
+    "femoral": [
+     242
+    ],
+    "neck": [
+     243
+    ],
+    "when": [
+     245
+    ],
+    "alone": [
+     250
+    ],
+    "-0.67,": [
+     259
+    ],
+    "-0.18,": [
+     260
+    ],
+    "+0.28,": [
+     261
+    ],
+    "-0.18%": [
+     263
+    ],
+    "alone).": [
+     277
+    ],
+    "There": [
+     278,
+     322
+    ],
+    "significant": [
+     281,
+     325
+    ],
+    "reduction": [
+     282
+    ],
+    "rate": [
+     285
+    ],
+    "ultradistal": [
+     291
+    ],
+    "-2.5,": [
+     304
+    ],
+    "-1.6,": [
+     305
+    ],
+    "-1.0,": [
+     306
+    ],
+    "-1.5%": [
+     308
+    ],
+    "placebo).": [
+     321
+    ],
+    "no": [
+     324
+    ],
+    "spine": [
+     330
+    ],
+    "any": [
+     333
+    ],
+    "group.(ABSTRACT": [
+     334
+    ],
+    "TRUNCATED": [
+     335
+    ],
+    "AT": [
+     336
+    ],
+    "250": [
+     337
+    ],
+    "WORDS)": [
+     338
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2035503846",
+    "doi": "https://doi.org/10.1002/jbmr.5650100711",
+    "mag": "2035503846",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/7484282"
+   }
+  },
+  {
+   "id": "https://openalex.org/W2275140877",
+   "doi": "https://doi.org/10.1152/physrev.00027.2015",
+   "title": "Maternal Mineral and Bone Metabolism During Pregnancy, Lactation, and Post-Weaning Recovery",
+   "publication_year": 2016,
+   "primary_location": {
+    "source": {
+     "display_name": "Physiological Reviews"
+    }
+   },
+   "type": "review",
+   "cited_by_count": 540,
+   "abstract_inverted_index": {
+    "During": [
+     0,
+     163
+    ],
+    "pregnancy": [
+     1,
+     164
+    ],
+    "and": [
+     2,
+     15,
+     28,
+     66,
+     90,
+     100,
+     119,
+     128,
+     151,
+     196,
+     204,
+     218,
+     230,
+     233,
+     239
+    ],
+    "lactation,": [
+     3,
+     203
+    ],
+    "female": [
+     4
+    ],
+    "physiology": [
+     5
+    ],
+    "adapts": [
+     6
+    ],
+    "to": [
+     7,
+     124,
+     147,
+     180
+    ],
+    "meet": [
+     8,
+     125,
+     148
+    ],
+    "the": [
+     9,
+     39,
+     48,
+     62,
+     73,
+     126,
+     149,
+     161,
+     165,
+     175,
+     210,
+     224,
+     231
+    ],
+    "added": [
+     10
+    ],
+    "nutritional": [
+     11
+    ],
+    "demands": [
+     12,
+     153
+    ],
+    "of": [
+     13,
+     34,
+     104,
+     135,
+     167,
+     221,
+     235,
+     237
+    ],
+    "fetuses": [
+     14
+    ],
+    "neonates.": [
+     16
+    ],
+    "An": [
+     17
+    ],
+    "average": [
+     18
+    ],
+    "full-term": [
+     19
+    ],
+    "fetus": [
+     20
+    ],
+    "contains": [
+     21
+    ],
+    "∼30": [
+     22
+    ],
+    "g": [
+     23,
+     26,
+     30
+    ],
+    "calcium,": [
+     24
+    ],
+    "20": [
+     25
+    ],
+    "phosphorus,": [
+     27
+    ],
+    "0.8": [
+     29
+    ],
+    "magnesium.": [
+     31
+    ],
+    "About": [
+     32,
+     102
+    ],
+    "80%": [
+     33
+    ],
+    "mineral": [
+     35,
+     155,
+     195,
+     222,
+     238
+    ],
+    "is": [
+     36,
+     107,
+     139,
+     178
+    ],
+    "accreted": [
+     37
+    ],
+    "during": [
+     38,
+     47,
+     61,
+     72,
+     173,
+     201
+    ],
+    "third": [
+     40
+    ],
+    "trimester;": [
+     41
+    ],
+    "calcium": [
+     42,
+     57,
+     69,
+     78,
+     106,
+     115,
+     130,
+     137,
+     169,
+     182
+    ],
+    "transfers": [
+     43,
+     84
+    ],
+    "at": [
+     44
+    ],
+    "300-350": [
+     45
+    ],
+    "mg/day": [
+     46
+    ],
+    "final": [
+     49
+    ],
+    "6": [
+     50,
+     64,
+     75
+    ],
+    "wk.": [
+     51
+    ],
+    "The": [
+     52
+    ],
+    "neonate": [
+     53
+    ],
+    "requires": [
+     54
+    ],
+    "200": [
+     55
+    ],
+    "mg": [
+     56,
+     68
+    ],
+    "daily": [
+     58
+    ],
+    "from": [
+     59,
+     70,
+     80
+    ],
+    "milk": [
+     60,
+     71
+    ],
+    "first": [
+     63
+    ],
+    "mo,": [
+     65
+    ],
+    "120": [
+     67
+    ],
+    "second": [
+     74
+    ],
+    "mo": [
+     76
+    ],
+    "(additional": [
+     77
+    ],
+    "comes": [
+     79
+    ],
+    "solid": [
+     81
+    ],
+    "foods).": [
+     82
+    ],
+    "Calcium": [
+     83
+    ],
+    "can": [
+     85
+    ],
+    "be": [
+     86
+    ],
+    "more": [
+     87
+    ],
+    "than": [
+     88
+    ],
+    "double": [
+     89
+    ],
+    "triple": [
+     91
+    ],
+    "these": [
+     92,
+     213
+    ],
+    "values,": [
+     93
+    ],
+    "respectively,": [
+     94
+    ],
+    "in": [
+     95,
+     110,
+     117,
+     194
+    ],
+    "women": [
+     96,
+     121
+    ],
+    "who": [
+     97
+    ],
+    "nurse": [
+     98
+    ],
+    "twins": [
+     99
+    ],
+    "triplets.": [
+     101
+    ],
+    "25%": [
+     103
+    ],
+    "dietary": [
+     105
+    ],
+    "normally": [
+     108
+    ],
+    "absorbed": [
+     109
+    ],
+    "healthy": [
+     111
+    ],
+    "adults.": [
+     112
+    ],
+    "Average": [
+     113
+    ],
+    "maternal": [
+     114,
+     176,
+     192
+    ],
+    "intakes": [
+     116,
+     159
+    ],
+    "American": [
+     118
+    ],
+    "Canadian": [
+     120
+    ],
+    "are": [
+     122,
+     145,
+     209
+    ],
+    "insufficient": [
+     123
+    ],
+    "fetal": [
+     127,
+     150
+    ],
+    "neonatal": [
+     129,
+     152
+    ],
+    "requirements": [
+     131
+    ],
+    "if": [
+     132
+    ],
+    "normal": [
+     133
+    ],
+    "efficiency": [
+     134,
+     166
+    ],
+    "intestinal": [
+     136,
+     168
+    ],
+    "absorption": [
+     138,
+     170
+    ],
+    "relied": [
+     140
+    ],
+    "upon.": [
+     141
+    ],
+    "However,": [
+     142
+    ],
+    "several": [
+     143
+    ],
+    "adaptations": [
+     144,
+     193,
+     214
+    ],
+    "invoked": [
+     146
+    ],
+    "for": [
+     154,
+     183,
+     226
+    ],
+    "without": [
+     156
+    ],
+    "requiring": [
+     157
+    ],
+    "increased": [
+     158
+    ],
+    "by": [
+     160
+    ],
+    "mother.": [
+     162
+    ],
+    "doubles,": [
+     171
+    ],
+    "whereas": [
+     172
+    ],
+    "lactation": [
+     174
+    ],
+    "skeleton": [
+     177
+    ],
+    "resorbed": [
+     179
+    ],
+    "provide": [
+     181
+    ],
+    "milk.": [
+     184
+    ],
+    "This": [
+     185
+    ],
+    "review": [
+     186
+    ],
+    "addresses": [
+     187
+    ],
+    "our": [
+     188
+    ],
+    "current": [
+     189
+    ],
+    "knowledge": [
+     190
+    ],
+    "regarding": [
+     191
+    ],
+    "skeletal": [
+     197,
+     228
+    ],
+    "homeostasis": [
+     198
+    ],
+    "that": [
+     199,
+     212
+    ],
+    "occur": [
+     200
+    ],
+    "pregnancy,": [
+     202
+    ],
+    "post-weaning": [
+     205
+    ],
+    "recovery.": [
+     206
+    ],
+    "Also": [
+     207
+    ],
+    "considered": [
+     208
+    ],
+    "impacts": [
+     211
+    ],
+    "have": [
+     215
+    ],
+    "on": [
+     216
+    ],
+    "biochemical": [
+     217
+    ],
+    "hormonal": [
+     219
+    ],
+    "parameters": [
+     220
+    ],
+    "homeostasis,": [
+     223
+    ],
+    "consequences": [
+     225
+    ],
+    "long-term": [
+     227
+    ],
+    "health,": [
+     229
+    ],
+    "presentation": [
+     232
+    ],
+    "management": [
+     234
+    ],
+    "disorders": [
+     236
+    ],
+    "bone": [
+     240
+    ],
+    "metabolism.": [
+     241
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2275140877",
+    "doi": "https://doi.org/10.1152/physrev.00027.2015",
+    "mag": "2275140877",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/26887676"
+   }
+  },
+  {
+   "id": "https://openalex.org/W0000001",
+   "doi": null,
+   "title": "Sin abstract",
+   "publication_year": 2020,
+   "type": "article",
+   "cited_by_count": 0,
+   "abstract_inverted_index": null,
+   "ids": {}
+  }
+ ],
+ "group_by": []
+}

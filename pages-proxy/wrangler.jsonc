@@ -1,0 +1,9 @@
+// Dominio gratuito quedicelaciencia.pages.dev: proyecto de Pages que reenvía
+// todo al Worker paper-jev por un service binding (conserva la IP real del
+// visitante, necesaria para los límites por IP y Turnstile).
+{
+  "name": "quedicelaciencia",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-01-01",
+  "services": [{ "binding": "APP", "service": "paper-jev" }]
+}

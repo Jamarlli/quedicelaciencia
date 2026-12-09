@@ -1,0 +1,19 @@
+# Secretos
+.env
+.dev.vars*
+
+# Node / Cloudflare
+node_modules/
+.wrangler/
+
+# Generado por `npm run build:client`
+public/app.js
+public/app.js.map
+public/admin/admin.js
+
+# Tests
+test-results/
+playwright-report/
+
+# Pruebas de la skill verify
+.verify/

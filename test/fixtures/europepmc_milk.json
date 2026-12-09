@@ -1,0 +1,138 @@
+{
+ "version": "6.9",
+ "hitCount": 139,
+ "nextCursorMark": "*",
+ "nextPageUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS:((milk OR dairy) AND (\"bone mineral density\" OR fracture) AND (meta-analysis OR trial))&cursorMark=AoIIQJSW3ig1NDM5OTA2Nw==&resultType=core&pageSize=5&format=json",
+ "request": {
+  "queryString": "TITLE_ABS:((milk OR dairy) AND (\"bone mineral density\" OR fracture) AND (meta-analysis OR trial))",
+  "resultType": "core",
+  "cursorMark": "*",
+  "pageSize": 5,
+  "sort": "",
+  "synonym": false
+ },
+ "resultList": {
+  "result": [
+   {
+    "id": "41867674",
+    "source": "MED",
+    "pmid": "41867674",
+    "pmcid": "PMC12999405",
+    "doi": "10.3389/fnut.2026.1785177",
+    "title": "The effects of dairy products containing &lt;i&gt;Lactobacillus bulgaricus&lt;/i&gt; and &lt;i&gt;Streptococcus thermophilus&lt;/i&gt; on bone turnover biomarkers and bone mineral density: a pilot trial study.",
+    "authorString": "Rueangsri N, Booranasuksakul U, Thanomsridetchai N, Chutoam P, Prapkree L, Singhato A.",
+    "journalInfo": {
+     "journal": {
+      "title": "Frontiers in nutrition"
+     }
+    },
+    "pubYear": "2026",
+    "abstractText": "<h4>Background/objectives</h4>Low bone mineral density is a major public health concern that negatively affects quality of life. Dairy products fermented with <i>Lactobacillus bulgaricus</i> and <i>Streptococcus thermophilus</i> have been suggested to promote gut health, enhance calcium absorption, and suppress inflammatory cytokines related to bone turnover. However, the benefits of these fermented dairy products on bone health remain unclear. This study aimed to compare the effects of consuming dairy products with and without <i>Lactobacillus bulgaricus</i> and <i>Streptococcus thermophilus</i> on bone turnover biomarkers and bone mineral density.<h4>Methods</h4>A randomized controlled pilot trial was conducted in a total of 40 female participants, who were allocated to either a control group (<i>n</i> = 20) receiving full-fat milk or an intervention group (<i>n</i> = 20) receiving yogurt fermented with <i>Lactobacillus bulgaricus</i> and <i>Streptococcus thermophilus</i>. Both groups consumed products providing an equivalent calcium intake of 400 mg/day for 12 weeks. Blood samples were collected, and body composition and bone mineral density were assessed.<h4>Results</h4>At the endpoint, serum calcium levels in the intervention group were significantly higher than those in the control group (<i>p</i> < 0.05). Alkaline phosphatase and parathyroid hormone levels were significantly reduced from baseline in both groups (<i>p</i> < 0.05). Bone mineral density at the right arm, right leg, and pelvis was significantly increased from baseline in the intervention group (<i>p</i> < 0.05); however, no significant between-group differences in bone mineral density were observed at the endpoint.<h4>Conclusion</h4>Although within-group improvements in bone mineral density were observed, no significant differences between groups were detected. These findings should be interpreted with caution due to the pilot nature of the study, and larger, adequately powered randomized controlled trials are warranted to confirm the effects on bone mineral density.<h4>Clinical trial registration</h4>Identifier: TCTR20250807006.",
+    "pubTypeList": {
+     "pubType": [
+      "Clinical Trial",
+      "research-article",
+      "Journal Article"
+     ]
+    }
+   },
+   {
+    "id": "42677903",
+    "source": "MED",
+    "pmid": "42677903",
+    "doi": "10.1080/03630242.2026.2719875",
+    "title": "Factors influencing abnormal bone mineral density in Chinese women aged 40 years and older: A meta-analysis.",
+    "authorString": "Jia M, Chen T, Zhang S, Wang Y, Wang Y, Chang Y, Zhang G.",
+    "journalInfo": {
+     "journal": {
+      "title": "Women & health"
+     }
+    },
+    "pubYear": "2026",
+    "abstractText": "Abnormal bone mineral density (BMD), including osteopenia/low bone mass and osteoporosis, imposes a substantial clinical and socioeconomic burden on Chinese women. However, prevalence estimates vary markedly because primary studies differ in age composition, study setting, and the BMD outcome category reported. To systematically review and meta-analyze the prevalence of distinct BMD outcomes and the influencing factors associated with abnormal BMD among Chinese women aged 40 years and older. We searched nine international and Chinese databases from inception to July 10, 2025, for cross-sectional or case-control studies involving Chinese women aged 40 years or older. Prevalence was synthesized separately for abnormal BMD, osteopenia/low bone mass, and osteoporosis. Twenty-eight studies comprising 36,984 participants were included. Outcome-specific meta-analyses showed a pooled prevalence of 61 percent for abnormal BMD (95 percent CI: 50 percent-72 percent; <i>n</i> = 17,294), 41 percent for osteopenia/low bone mass (95 percent CI: 37 percent-46 percent; <i>n</i> = 19,032), and 29 percent for osteoporosis (95 percent CI: 23 percent-35 percent; <i>n</i> = 35,082). Heterogeneity remained substantial (<i>I</i><sup>2</sup> = 99.5 percent, 97.1 percent, and 99.1 percent). Postmenopausal status, menopause duration > 5 years, older age, BMI < 18 kg/m<sup>2</sup>, lack of exercise, low vitamin D intake, and fracture history were associated with higher odds of abnormal BMD, whereas regular exercise, dairy products, bean products, and calcium supplementation were protective. Abnormal BMD represents a substantial bone-health burden among Chinese women aged 40 years and older. Outcome-specific meta-analyses showed pooled prevalence estimates of 61 percent for abnormal BMD, 41 percent for osteopenia/low bone mass, and 29 percent for osteoporosis. Both non-modifiable susceptibility factors and potentially modifiable lifestyle and nutritional factors were associated with abnormal BMD. These findings support risk-based BMD assessment and targeted strategies addressing modifiable factors, including physical activity and adequate calcium and vitamin D intake, to promote bone health in middle-aged and older Chinese women.",
+    "pubTypeList": {
+     "pubType": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+     ]
+    }
+   },
+   {
+    "id": "40944221",
+    "source": "MED",
+    "pmid": "40944221",
+    "pmcid": "PMC12430193",
+    "doi": "10.3390/nu17172833",
+    "title": "Comparing the Effects of Dairy and Soybean on Bone Health in Women: A Food- and Component-Level Network Meta-Analysis.",
+    "authorString": "You L, Wang L, Zhou S, Guan Y, Liu Y, Zhu R, Chen H, Guo J, Li K, Bao X, Feng H, Szeto IMY, He J, Wang R, He J.",
+    "journalInfo": {
+     "journal": {
+      "title": "Nutrients"
+     }
+    },
+    "pubYear": "2025",
+    "abstractText": "<b>Background/Objectives</b>: Dairy and soybean are important potential dietary sources of bone health. However, their comparative effectiveness and the role of specific components remain unclear. In this network meta-analysis (NMA), we aimed to compare the effects of various dairy and soy products (food level) and their key bioactive components (component level) on bone health in healthy women. <b>Methods</b>: We systematically searched PubMed, Embase, Cochrane Library, and Web of Science (up to 28 February 2025) for randomized controlled trials. A frequentist random-effects NMA was used to compare interventions for lumbar spine (LS) and total body (TB) bone mineral density (BMD) and bone turnover markers [osteocalcin (OC), deoxypyridinoline (DPD)]. Mean differences (MDs) and 95% confidence intervals were pooled. Interventions were ranked using the surface under the cumulative ranking curve (SUCRA). <b>Results</b>: Sixty RCTs involving 6284 participants (mean age: 54.2 years) were included. At the food level, no dairy or soy interventions significantly improved outcomes versus control, although milk + yogurt ranked numerically highest based on SUCRA values. At the bioactive-component level, the combination of casein + whey protein (MD 0.04 g/cm<sup>2</sup>, 95% CI 0.01-0.06) and soybean protein (MD: 0.03 g/cm<sup>2</sup>, 95% CI: 0.01-0.05) significantly increased TB BMD. Whey protein alone (SUCRA 74.4% for LS BMD) and casein + whey protein (SUCRA 86.3% for TB BMD and 75.9% for DPD) were among the highest-ranked interventions for bone health. <b>Conclusions</b>: The combination of milk and yogurt may be relatively promising among dairy products for bone health. Whey protein appears to be a key bioactive component beneficial for women's bone health.",
+    "pubTypeList": {
+     "pubType": [
+      "Comparative Study",
+      "Systematic Review",
+      "review-article",
+      "Network Meta-Analysis",
+      "Journal Article"
+     ]
+    }
+   },
+   {
+    "id": "39043915",
+    "source": "MED",
+    "pmid": "39043915",
+    "doi": "10.1007/s11657-024-01422-2",
+    "title": "Impact of dairy supplementation on bone acquisition in children's limbs: a 12-month cluster-randomized controlled trial and meta-analysis.",
+    "authorString": "Zhao ZF, Li BY, He Q, Hao JY, Zhang KS, Zhang B, Hu W, Feng HT, Szeto IM, Chen YM, Zhang GX, Tang XY.",
+    "journalInfo": {
+     "journal": {
+      "title": "Archives of osteoporosis"
+     }
+    },
+    "pubYear": "2024",
+    "abstractText": "The impact of milk on bone health in rural preschoolers is under-researched. This study, through a clinical trial and a meta-analysis, finds that milk supplementation enhances forearm and calcaneus bone acquisition in children, supporting the benefits of daily milk consumption.<h4>Purpose</h4>This study evaluated the impact of dairy supplementation on bone acquisition in children's limbs through a cluster-randomized controlled trial and a meta-analysis.<h4>Methods</h4>The trial involved 315 children (4-6 year) from Northwest China, randomized to receive either 390 ml of milk daily (n = 215) or 20-30 g of bread (n = 100) over 12 months. We primarily assessed bone mineral density (BMD) and content (BMC) changes at the limbs, alongside bone-related biomarkers, measured at baseline, the 6th and 12th months. The meta-analysis aggregated BMD or BMC changes in the forearm/legs/calcaneus from published randomized trials involving children aged 3-18 years supplemented with dairy foods (vs. control group).<h4>Results</h4>Of 278 completed the trial, intention-to-treat analysis revealed significant increases in BMD (4.05% and 7.31%) and BMC (4.69% and 7.34%) in the left forearm at the 6th and 12th months in the milk group compared to controls (P < 0.001). The calcaneus showed notable improvements in BMD (2.01%) and BMC (1.87%) at 6 months but not at 12 months. Additionally, milk supplementation was associated with beneficial changes in bone resorption markers, parathyroid hormone (- 12.70%), insulin-like growth factor 1 (6.69%), and the calcium-to-phosphorus ratio (2.22%) (all P < 0.05). The meta-analysis, encompassing 894 children, indicated that dairy supplementation significantly increased BMD (SMD, 0.629; 95%CI: 0.275, 0.983) and BMC (SMD, 0.616; 95%CI: 0.380, 0.851) (P < 0.05) in the arms, but not in the legs (P > 0.05).<h4>Conclusion</h4>Milk supplementation significantly improves bone health in children's forearms, underscoring its potential as a strategic dietary intervention for bone development. Trial registration NCT05074836.",
+    "pubTypeList": {
+     "pubType": [
+      "Meta-Analysis",
+      "Randomized Controlled Trial",
+      "Journal Article"
+     ]
+    }
+   },
+   {
+    "id": "41351747",
+    "source": "MED",
+    "pmid": "41351747",
+    "pmcid": "PMC12681473",
+    "doi": "10.1007/s00394-025-03856-x",
+    "title": "Self-reported lactose intolerance is inversely associated with calcium intake and bone mineral density: a cross-sectional data analysis from the Iwaki Health Promotion Project.",
+    "authorString": "Kawata D, Nakano A, Ueno HM, Tatara Y, Sasaki E, Ishibashi Y, Tamada Y, Mikami T, Murashita K, Nakaji S, Itoh K.",
+    "journalInfo": {
+     "journal": {
+      "title": "European journal of nutrition"
+     }
+    },
+    "pubYear": "2025",
+    "abstractText": "PURPOSE: Self-reported lactose intolerance (LI) is associated with gastrointestinal symptoms after consuming lactose-containing foods and avoiding dairy products; however, few studies have investigated its prevalence and nutritional significance in Asian populations. Consequently, this study aimed to determine the relationship between self-reported LI and bone health in Japanese adults. METHODS: A community-based nutritional survey, including self-reported LI and forearm bone mineral density (BMD) measurements, was conducted. In 843 healthy Japanese adults, as part of an annual medical checkup at the Iwaki Health Promotion Project 2023, self-reported LI prevalence was characterized based on the presence of subjective abdominal symptoms after consuming lactose-containing foods. Relationships among self-reported LI, dairy consumption, calcium intake, and BMD were analyzed. RESULTS: Participants with the self-reported LI (n = 191, 22.7% of the participants) had lower intakes of milk and calcium than those without self-reported LI (n = 652; 32.9 ± 83.8 vs. 63.4 ± 111.9 g/1000 kcal/d for milk and 243.7 ± 140.4 vs. 285.5 ± 162.3 mg/1000 kcal/d for calcium, respectively). The presence of self-reported LI was associated with the decreased BMD Z-score after adjustments with age, sex, body mass index, smoking, alcohol, vitamin D, and walking speed (β = –0.1615, P = 0.042), and comparison using propensity score matching revealed that self-reported LI was associated with a significant decrease in BMD parameters after the adjustments (β =  −  0.2543, − 0.3903, and − 0.0148; P = 0.007, 0.010, and 0.023 for Z-score, T-score, and BMD itself, respectively). CONCLUSION: Self-reported LI is negatively associated with calcium intake and bone health in healthy Japanese adults. CLINICAL TRIAL REGISTRATION NUMBER: UMIN000040459 ( https://center6.umin.ac.jp/cgi-open-bin/ctr/ctr_view.cgi?recptno=R000046175 ). Registration date: May 20, 2020.",
+    "pubTypeList": {
+     "pubType": [
+      "research-article",
+      "Journal Article",
+      "Observational Study"
+     ]
+    }
+   },
+   {
+    "id": "X1",
+    "source": "MED",
+    "title": "No abstract here"
+   }
+  ]
+ }
+}

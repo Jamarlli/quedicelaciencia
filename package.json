@@ -1,0 +1,30 @@
+{
+  "name": "paper-jev",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Busca papers sobre una pregunta y resume qué opina la comunidad científica, clasificando abstracts con Jev",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:client": "esbuild src/client/main.ts --bundle --format=esm --target=es2022 --minify --sourcemap --outfile=public/app.js && esbuild src/client/admin.ts --bundle --format=esm --target=es2022 --minify --outfile=public/admin/admin.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "entities": "^8.1.0",
+    "hono": "^4.13.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260923.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1",
+    "wrangler": "^4.137.0"
+  }
+}

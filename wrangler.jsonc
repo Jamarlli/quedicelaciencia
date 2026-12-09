@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paper-jev",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-09-01",
+  // Empaqueta la interfaz (src/client) en public/app.js antes de `wrangler dev` y `wrangler deploy`
+  "build": { "command": "npm run build:client" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // La web es estática; el Worker solo se ejecuta para la API
+    // La API y las páginas de cada pregunta (#17) las sirve el Worker; el resto, la web estática
+    "run_worker_first": ["/api/*", "/es/q/*", "/en/q/*", "/sitemap.xml", "/robots.txt", "/es/como-funciona", "/en/how-it-works", "/es/privacidad", "/en/privacy"],
+    // /es/, /en/ (y futuras rutas de la web) sirven la página; el idioma lo lee el cliente
+    "not_found_handling": "single-page-application"
+  },
+  // Traductor gratuito m2m100 (no es un LLM)
+  "ai": { "binding": "AI" },
+  // Búsquedas, papers y clasificaciones (plan gratuito: 5 GB, 5 M lecturas y 100.000 escrituras al día)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paper-jev",
+      "database_id": "84dc8978-c419-4e47-80ea-8064cf0665b6",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "PAPERJEV_BACKEND": "jev",
+    "JEV_MODEL": "jev-latest",
+    // Clave pública del widget de Turnstile (#14); la secreta es TURNSTILE_SECRET (wrangler secret)
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAFCSG-zBd-oPjQe0",
+    // Dominio gratuito (proyecto de Pages en pages-proxy/ que reenvía a este Worker)
+    "CANONICAL_HOST": "quedicelaciencia.pages.dev"
+  },
+  // Secretos (wrangler secret put …; en local, en .env): TYPESAFE_API_KEY, ACCESS_KEY, MYMEMORY_EMAIL, OPENALEX_API_KEY
+  "observability": { "enabled": true }
+}

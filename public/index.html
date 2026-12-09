@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quedicelaciencia — qué dice la ciencia</title>
+<meta name="description" content="Pregunta y te resumimos lo que dicen los estudios científicos publicados.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>
+  /* Portada: la pregunta en el centro. Con resultados: conversación y caja abajo */
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 14vh 0 28px; }
+  .hero h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; }
+  .hero p { margin: 0; max-width: 520px; color: var(--muted); }
+  body.has-results .hero, body.has-results #home-extra { display: none; }
+
+  .dock { display: flex; flex-direction: column; gap: 8px; }
+  body.has-results .dock {
+    position: sticky; bottom: 0; z-index: 5; padding: 12px 0 14px;
+    background: linear-gradient(to bottom, transparent, var(--bg) 22px);
+  }
+  .composer {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px;
+    padding: 10px 10px 8px 20px; border: 1px solid var(--line); border-radius: 26px; background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .composer input[name=question] {
+    min-width: 0; border: 0; outline: none; background: transparent; font-size: 17px; padding: 8px 0;
+  }
+  .composer input[name=question]::placeholder { color: var(--subtle); }
+  .send {
+    width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 50%; background: var(--text); color: var(--bg); cursor: pointer;
+  }
+  .send:disabled { opacity: 0.35; cursor: progress; }
+  .composer-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: -10px; }
+  .options > summary {
+    min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); cursor: pointer; list-style: none;
+  }
+  .options > summary::-webkit-details-marker { display: none; }
+  .options[open] { flex-basis: 100%; }
+  .options-body { display: grid; gap: 12px; padding: 12px 10px 6px; font-size: 13px; color: var(--muted); }
+  .options-body label { display: grid; gap: 4px; }
+  .options-body input[type=text], .options-body input[type=number] {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 14px;
+  }
+  .options-body .inline { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .options-body .inline label:first-child { width: 120px; }
+  .options-body .check { display: flex; align-items: center; gap: 8px; }
+  .spinner { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .spinner::before {
+    content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line);
+    border-top-color: var(--accent); animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #stop { min-height: 34px; margin-left: auto; }
+  .fineprint { margin: 0; text-align: center; font-size: 12px; color: var(--subtle); }
+  body:not(.has-results) .fineprint { display: none; }
+
+  #home-extra { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 20px 0 32px; }
+  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .examples button {
+    padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg);
+    font-size: 14px; color: var(--muted); cursor: pointer;
+  }
+  .examples button:hover { background: var(--surface); color: var(--text); }
+  #gallery { width: 100%; }
+  #gallery h2 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--subtle); text-align: center; }
+  #gallery ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft); }
+  #gallery li a {
+    display: block; padding: 12px 4px; border-bottom: 1px solid var(--line-soft); text-decoration: none; font-size: 15px;
+  }
+
+  #results { display: none; flex-direction: column; gap: 26px; padding: 20px 0 8px; }
+  .bubble {
+    align-self: flex-end; max-width: 85%; padding: 10px 18px; border-radius: 22px; background: var(--surface);
+    font-size: 16px; overflow-wrap: anywhere;
+  }
+  .bubble .src { display: block; font-size: 12px; }
+  .status { font-size: 13px; color: var(--subtle); }
+  .status > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+  .status > summary::-webkit-details-marker { display: none; }
+  .status > summary::after { content: "›"; transition: transform 0.15s; }
+  .status[open] > summary::after { transform: rotate(90deg); }
+  .status-body { display: grid; gap: 4px; margin-top: 6px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); }
+  .status code { font-size: 12px; overflow-wrap: anywhere; }
+  #notices { display: grid; gap: 2px; font-size: 13px; color: var(--subtle); }
+  .papers-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; }
+  .papers-head h3 { margin: 0; font-size: 15px; font-weight: 500; }
+  #bar { display: flex; gap: 3px; height: 4px; margin-top: 4px; }
+  #bar span { display: block; height: 100%; border-radius: 2px; }
+  #legend { display: flex; flex-wrap: wrap; gap: 6px; }
+  #papers { width: 100%; border-collapse: collapse; }
+  #papers td { padding: 0; }
+  #more { display: flex; flex-direction: column; gap: 10px; }
+  #more .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--subtle); padding: 6px 0; }
+  #share-url { position: absolute; left: -9999px; }
+
+  @media (max-width: 600px) {
+    .hero { padding-top: 9vh; }
+    .hero h1 { font-size: 27px; }
+    .nav .hide-sm { display: none; }
+    .site-header { padding: 10px 12px; }
+    .brand img { height: 20px; width: auto; }
+    .verdict h2 { font-size: 24px; }
+    .plain { font-size: 16px; }
+  }
+</style>
+<link rel="alternate" hreflang="es" href="/es/">
+<link rel="alternate" hreflang="en" href="/en/">
+<link rel="alternate" hreflang="x-default" href="/">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" id="brand" href="/es/">
+    <picture>
+      <source srcset="/brand/logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <img src="/brand/logo.svg" alt="quedicelaciencia" width="210" height="24">
+    </picture>
+  </a>
+  <nav class="nav" aria-label="Principal">
+    <a id="new-question" class="outline" href="/es/" hidden>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      <span class="hide-sm" data-i18n="nav.new">Nueva pregunta</span></a>
+    <a id="link-how" class="hide-sm" href="/es/como-funciona" data-i18n="nav.how">Cómo funciona</a>
+    <a id="lang-switch" href="/en/" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 data-i18n="hero.title">¿Qué dice la ciencia?</h1>
+    <p data-i18n="hero.sub">Pregunta y te resumimos lo que dicen los estudios científicos publicados.</p>
+  </section>
+
+  <div id="backend-notice"></div>
+  <div id="error" class="notice error" style="display:none"></div>
+
+  <section id="results" aria-live="polite">
+    <div class="bubble" id="bubble"></div>
+    <details class="status"><summary id="meta-short"></summary>
+      <div class="status-body"><div id="meta"></div><div id="notices"></div></div></details>
+    <div id="verdict"></div>
+    <div>
+      <div id="reviews"></div>
+      <div id="corrections"></div>
+    </div>
+    <div>
+      <div class="papers-head">
+        <h3 data-i18n="papers.title">Papers analizados</h3>
+        <button class="icon-btn" id="download" type="button" data-i18n-title="results.download" data-i18n-aria="results.download" title="Descargar JSON" aria-label="Descargar JSON">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+        <div id="bar"></div>
+        <div id="legend" role="group"></div>
+      </div>
+      <table id="papers"><tbody id="rows"></tbody></table>
+      <div id="more"></div>
+    </div>
+  </section>
+
+  <div class="dock">
+    <form id="form" class="composer">
+      <label class="sr-only" for="question" data-i18n="form.question">Pregunta</label>
+      <input id="question" type="text" name="question" required minlength="3" autocomplete="off"
+             data-i18n-placeholder="form.question_ph" placeholder="Pregunta lo que quieras saber…">
+      <button type="submit" id="submit" class="send" data-i18n-aria="form.submit" aria-label="Analizar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+      </button>
+      <div class="composer-row">
+        <details class="options" id="options">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+            <span data-i18n="form.options">Opciones</span>
+          </summary>
+          <div class="options-body">
+            <label><span><span data-i18n="form.query">Términos de búsqueda en inglés</span> <small data-i18n="form.query_help"></small></span>
+              <input type="text" name="query" data-i18n-placeholder="form.query_ph" placeholder='Ej.: (milk OR dairy) AND ("bone mineral density" OR fracture)'>
+            </label>
+            <div class="inline">
+              <label><span data-i18n="form.limit">Nº de papers</span>
+                <input type="number" name="limit" value="100" min="1" max="200">
+              </label>
+              <label class="check"><input type="checkbox" name="title_abs_only" checked> <span data-i18n="form.title_abs">Buscar solo en título y abstract</span></label>
+            </div>
+          </div>
+        </details>
+        <span class="spinner" id="spinner" data-i18n="form.busy">Buscando y clasificando…</span>
+        <button type="button" class="btn" id="stop" hidden data-i18n="form.stop">Parar</button>
+      </div>
+      <!-- Turnstile (#14): solo aparece si Cloudflare necesita comprobar algo -->
+      <div id="turnstile" style="grid-column:1/-1"></div>
+    </form>
+    <p class="fineprint" data-i18n="how.disclaimer"></p>
+  </div>
+
+  <div id="home-extra">
+    <div class="examples" id="examples"></div>
+    <div id="gallery"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <span data-i18n="footer.note">Resume estudios científicos publicados; no es consejo médico.</span> ·
+  <a id="link-how-footer" href="/es/como-funciona" data-i18n="footer.how">Cómo funciona y limitaciones</a> ·
+  <a id="link-privacy" href="/es/privacidad" data-i18n="footer.privacy">Privacidad y aviso legal</a>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
