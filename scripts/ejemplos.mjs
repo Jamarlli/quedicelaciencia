@@ -5,7 +5,8 @@
 //   node scripts/ejemplos.mjs aprobar slug,slug   las pone en la galería de la portada y las indexa
 //   node scripts/ejemplos.mjs uso                 gasto de Jev y recuentos (sin datos de nadie)
 //
-// Variables: BASE_URL, ACCESS_KEY, ADMIN_KEY y, opcional, EXHAUSTIVA=false (solo la rápida).
+// Variables: BASE_URL, ACCESS_KEY, ADMIN_KEY y, opcionales, EXHAUSTIVA=false (solo la rápida),
+// SOLO=texto|texto (solo las preguntas que lo contengan) y REFRESCAR=true (repite aunque esté guardada).
 
 import { readFileSync } from "node:fs";
 import { slugify } from "../src/core/slug.ts";
@@ -13,6 +14,8 @@ import { slugify } from "../src/core/slug.ts";
 const BASE = process.env.BASE_URL ?? "https://quedicelaciencia.pages.dev";
 const { ACCESS_KEY = "", ADMIN_KEY = "" } = process.env;
 const EXHAUSTIVE = process.env.EXHAUSTIVA !== "false";
+const ONLY = (process.env.SOLO ?? "").split("|").map((s) => s.trim()).filter(Boolean);
+const REFRESH = process.env.REFRESCAR === "true";
 const MINUTES = 60_000;
 
 async function admin(path, init = {}) {
@@ -24,7 +27,10 @@ async function admin(path, init = {}) {
 const idle = (page, minutes) => page.waitForFunction(() => !document.querySelector("#submit")?.disabled, null, { timeout: minutes * MINUTES });
 
 async function analyze(lang) {
-  const questions = JSON.parse(readFileSync(new URL("ejemplos.json", import.meta.url), "utf-8"))[lang];
+  const questions = JSON.parse(readFileSync(new URL("ejemplos.json", import.meta.url), "utf-8"))[lang].filter(
+    (q) => !ONLY.length || ONLY.some((s) => q.toLowerCase().includes(s.toLowerCase())),
+  );
+  if (!questions.length) return console.log(`${lang}: ninguna pregunta contiene ${ONLY.join(" | ")}`);
   // Solo aquí hace falta Playwright (los otros modos corren sin npm ci)
   const { chromium } = await import("@playwright/test");
   // Con sandbox; si el sistema no lo permite (algunos runners de Linux), se avisa y se sigue sin él
@@ -49,9 +55,9 @@ async function analyze(lang) {
       await page.click("#submit");
       await idle(page, 10);
       // Si sale de la caché una búsqueda de otra pregunta (la misma en el otro idioma), se repite:
-      // cada idioma necesita su propia página /q/
+      // cada idioma necesita su propia página /q/. Con REFRESCAR, se repite siempre
       const shown = (await page.locator("#share-url").inputValue().catch(() => "")).split("/q/")[1];
-      if (shown !== slugify(question) && (await page.locator("#refresh").count())) {
+      if ((REFRESH || shown !== slugify(question)) && (await page.locator("#refresh").count())) {
         await page.click("#refresh");
         await idle(page, 10);
       }

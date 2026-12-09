@@ -51,7 +51,7 @@ test("a Spanish question shows the verdict and the results", async ({ page }) =>
   await fresh(page);
   await expect(page.locator("#rows tr")).toHaveCount(15);
   // La traducción exacta depende del traductor (Workers AI o MyMemory)
-  await expect(page.locator("#notices")).toContainText(/Pregunta traducida al inglés: «Is milk good for (the )?bones\?»/);
+  await expect(page.locator("#notices")).toContainText(/Pregunta traducida al inglés: «Is milk good for (the |your )?bones\?»/);
   // Los sinónimos que añade la expansión (MeSH/Wikidata filtrados con Jev) pueden variar
   await expect(page.locator("#meta")).toContainText(/\(milk OR milks[^)]*\) AND \(bone OR bones[^)]*\)/);
   await expect(page.locator("#error")).toBeHidden();
@@ -93,6 +93,8 @@ test("the mobile layout has no horizontal scroll", async ({ page }) => {
 });
 
 test("the exhaustive search continues after the quick one", async ({ page }) => {
+  // La exhaustiva depende de lo rápido que respondan las fuentes: hoy tarda más de 2 minutos
+  test.setTimeout(360_000);
   const errors = trackErrors(page);
   await submit(page, "Does sugar cause hyperactivity in children?", { limit: 15 });
   await fresh(page);
@@ -100,7 +102,7 @@ test("the exhaustive search continues after the quick one", async ({ page }) => 
   await expect(page.locator("#more")).toContainText("Continuar con búsqueda exhaustiva");
   await page.click("#exhaustive");
   await expect(page.locator("#stop")).toBeVisible();
-  await expect(page.locator("#submit")).toBeEnabled({ timeout: 120_000 });
+  await expect(page.locator("#submit")).toBeEnabled({ timeout: 300_000 });
   expect(await page.locator("#rows tr").count()).toBeGreaterThan(15);
   await expect(page.locator("#more")).toContainText(/completa|máximo/);
   expect(errors).toEqual([]);

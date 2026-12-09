@@ -8,7 +8,7 @@ You ask a question (*"Is milk good for your bones?"*) and **[quedicelaciencia](h
 
 ![quedicelaciencia: the page for the question "Is milk good for your bones?"](docs/screenshot.png)
 
-**Try it:** the example questions on the home page are already analysed and open to everyone, for instance [Is coffee bad for your heart?](https://quedicelaciencia.pages.dev/en/q/is-coffee-bad-for-your-heart). New questions need an access key while this is a test version, because each analysis has a cost.
+**Try it:** the example questions on the home page are already analysed and open to everyone, for instance [Is coffee bad for your heart?](https://quedicelaciencia.pages.dev/en/q/is-coffee-bad-for-your-heart). You can also ask your own: a new analysis of 100 papers costs about a third of a US cent (the exhaustive search, about 3 cents), so there is a captcha, a per-IP limit and a spending cap of 5 € a month and about 0.55 $ a day (past it, new questions wait until the next day or month; saved ones are still shown).
 
 ## Why
 
