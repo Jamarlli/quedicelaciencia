@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Paper } from "../src/core/models";
 import { SearchSession } from "../src/core/pipeline";
 import { createApp } from "../src/worker/app";
-import { type StoredSearch, normalizeQuestion, paperKey } from "../src/worker/db";
+import { type StoredSearch, normalizeQuestion, paperKey, setSlugFlags } from "../src/worker/db";
 import { localD1 } from "./d1";
 import { type Call, EPMC, JEV, json, localApi, mockFetch, noSleep, testEnv } from "./helpers";
 
@@ -261,5 +261,22 @@ it("without the access key, saved questions are shown, however old, but nothing 
   // Nada de lo anterior ha salido a la red (ni traductores ni fuentes)
   expect(net.calls).toHaveLength(0);
   // Con clave, la de hace 90 días ya no vale: búsqueda nueva
+  expect((await localApi(mockFetch({ [EPMC]: epmc(12) }).fn, env).plan({ question })).cached).toBeUndefined();
+});
+
+it("a question approved for the home gallery does not expire", async () => {
+  const env = testEnv({ DB });
+  const question = "¿El té verde ayuda a adelgazar?";
+  const old = await new SearchSession(localApi(mockFetch({ [EPMC]: epmc(10) }).fn, env), { question, limit: 10, backend: "fake", batchSize: 5, sources: ["europepmc"] }).quick();
+  await setSlugFlags(DB, old.slug!, { gallery: 1 });
+  // Después de aprobarla se repite con más papers: esa búsqueda nueva no lleva la marca, pero tampoco caduca
+  const saved = await new SearchSession(localApi(mockFetch({ [EPMC]: epmc(12) }).fn, env), { question, limit: 12, backend: "fake", batchSize: 6, sources: ["europepmc"], refresh: true }).quick();
+  await DB.prepare("UPDATE searches SET created_at = created_at - ? WHERE slug = ?").bind(90 * 86_400_000, saved.slug).run();
+  // Las dos búsquedas de la pregunta (mismo slug) pasan a ser de hace 90 días, más allá del TTL de 30: vale la de más papers, sin salir a la red
+  const net = mockFetch({});
+  expect(await localApi(net.fn, env).plan({ question, question_en: "Does green tea help weight loss?" })).toMatchObject({ search_id: saved.search_id, cached: { n: 12 } });
+  expect(net.calls).toHaveLength(0);
+  // Oculta de la galería, vuelve a caducar
+  await setSlugFlags(DB, saved.slug!, { gallery: -1 });
   expect((await localApi(mockFetch({ [EPMC]: epmc(12) }).fn, env).plan({ question })).cached).toBeUndefined();
 });

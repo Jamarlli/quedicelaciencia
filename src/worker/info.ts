@@ -156,7 +156,7 @@ function privacy(lang: Lang, email: string, analytics = false): { title: string;
       body: `
 <h2>Qué guardamos</h2>
 <ul>
-  <li><b>Las preguntas y sus resultados</b>: los papers encontrados (con un extracto del abstract, salvo licencia abierta) y sus clasificaciones. Sirven para no repetir el trabajo (una misma pregunta se reutiliza durante 30 días) y para la página propia de cada pregunta.</li>
+  <li><b>Las preguntas y sus resultados</b>: los papers encontrados (con un extracto del abstract, salvo licencia abierta) y sus clasificaciones. Sirven para no repetir el trabajo (una misma pregunta se reutiliza durante 30 días, y las destacadas en la portada, mientras lo estén) y para la página propia de cada pregunta.</li>
   <li><b>Los reportes de «¿Mal clasificado?»</b>: la respuesta que propones y, si lo escribes, tu comentario.</li>
   <li><b>Contadores de uso por hora</b>, para limitar abusos. No guardamos tu IP: solo un resumen cifrado (hash) con una clave secreta que cambia cada día, que no permite identificarte ni seguirte de un día a otro. Se borran a los dos días.</li>
   <li><b>El gasto agregado</b> de los servicios de pago, sin relación con ninguna persona.</li>
@@ -197,7 +197,7 @@ function privacy(lang: Lang, email: string, analytics = false): { title: string;
     body: `
 <h2>What we store</h2>
 <ul>
-  <li><b>Questions and their results</b>: the papers found (with an excerpt of the abstract, unless its license is open) and their classifications. They avoid repeating work (the same question is reused for 30 days) and power each question's own page.</li>
+  <li><b>Questions and their results</b>: the papers found (with an excerpt of the abstract, unless its license is open) and their classifications. They avoid repeating work (the same question is reused for 30 days, and featured questions on the home page for as long as they are featured) and power each question's own page.</li>
   <li><b>“Wrong classification?” reports</b>: the answer you propose and, if you write one, your comment.</li>
   <li><b>Hourly usage counters</b>, to limit abuse. We do not store your IP: only an encrypted digest (hash) with a secret key that changes every day, which cannot identify you or follow you from one day to the next. They are deleted after two days.</li>
   <li><b>Aggregate spending</b> on paid services, not linked to anyone.</li>

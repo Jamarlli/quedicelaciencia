@@ -20,7 +20,7 @@ Qué hace exactamente, sus limitaciones y qué datos guarda están explicados pa
    - Traduce la pregunta al inglés (MyMemory desde el navegador o, si falla, Workers AI).
    - Extrae los conceptos y añade sinónimos y términos amplios de MeSH y Wikidata, filtrados con Jev.
    - Detecta la disciplina.
-   - Si la misma pregunta ya se buscó en los últimos 30 días, la reutiliza sin coste.
+   - Si la misma pregunta ya se buscó en los últimos 30 días, la reutiliza sin coste. Las destacadas en la portada no caducan mientras lo estén.
 2. **Búsqueda** en Europe PMC, OpenAlex (desde el navegador, con el cupo de cada persona), Semantic Scholar y, en física e informática, arXiv. Luego:
    - deduplica los resultados y prioriza los de mejor diseño y más citados;
    - en la búsqueda exhaustiva, sigue también las referencias de las revisiones sistemáticas y los temas de los papers relevantes.

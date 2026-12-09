@@ -117,7 +117,7 @@ export interface RecentSearch {
 }
 
 /**
- * La búsqueda reciente (dentro del TTL) de la misma pregunta: primero la escrita igual, luego una
+ * La búsqueda reciente (dentro del TTL, o de la galería de portada, que no caduca) de la misma pregunta: primero la escrita igual, luego una
  * exhaustiva, luego la de más papers, luego la más reciente. Solo cuentan los papers clasificados con el modelo actual.
  * Con `sameText` también vale la misma pregunta escrita exactamente igual, aunque el traductor la haya
  * traducido distinto (el slug solo sirve para usar el índice: dos preguntas largas pueden compartirlo).
@@ -136,7 +136,7 @@ export async function findRecentSearch(
          JOIN classifications c
            ON c.paper_key = sp.paper_key AND c.question_norm = s.question_norm AND c.model = ? || CASE WHEN json_extract(s.plan, '$.field') = 'physical' THEN '+physical2' ELSE '' END
           AND c.human_focus = COALESCE(json_extract(s.plan, '$.human_focus'), 1)
-        WHERE (s.question_norm = ? OR (s.slug = ? AND s.question = ?)) AND s.created_at >= ?
+        WHERE (s.question_norm = ? OR (s.slug = ? AND s.question = ?)) AND (s.created_at >= ? OR s.slug IN (SELECT slug FROM searches WHERE slug = s.slug GROUP BY slug HAVING MAX(gallery) = 1 AND MIN(gallery) != -1))
         GROUP BY s.id
        HAVING n >= ?
         -- Primero la escrita igual (la misma pregunta en otro idioma tiene la misma traducción); luego la
