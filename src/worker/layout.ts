@@ -18,7 +18,7 @@ export const HEAD_LINKS = `<link rel="icon" href="/favicon.svg" type="image/svg+
 export function siteHeader(lang: Lang, otherHref: string, cta?: { href: string; label: string }): string {
   const other: Lang = lang === "es" ? "en" : "es";
   return `<header class="site-header">
-  <a class="brand" href="/${lang}/"><picture><source srcset="/brand/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/logo.svg" alt="quedicelaciencia" width="210" height="24"></picture></a>
+  <a class="brand" href="/${lang}/"><picture><source srcset="/brand/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/brand/logo.svg" alt="quedicelaciencia" width="207" height="27"></picture></a>
   <nav class="nav">
     <a href="${esc(otherHref)}" hreflang="${other}" lang="${other}">${esc(t(lang, "page.lang_switch"))}</a>
     ${cta ? `<a class="outline" href="${esc(cta.href)}">${esc(cta.label)}</a>` : ""}

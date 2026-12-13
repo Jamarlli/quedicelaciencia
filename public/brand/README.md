@@ -2,14 +2,11 @@
 
 ## Concepto
 
-Una **burbuja de diálogo** (la pregunta que hace cualquier persona) que contiene
-**tres barras de evidencia** (lo que responden los papers). La barra más alta, en
-verde, es la respuesta: lo que dice la mayoría de los estudios.
+Un **¿ que también es un matraz Erlenmeyer**. El cuello es el palo del ¿, y la ladera y la base son la curva, dibujada en recto. El matraz va vacío: la pregunta todavía no tiene respuesta, y la respuesta la ponen los estudios.
 
-- Pregunta → evidencia → respuesta, en un solo símbolo.
-- Sobrio y amable: formas redondeadas, un solo color de acento, nada alarmista.
-- El logotipo es el texto `quedicelaciencia` en minúsculas, Geist SemiBold (600),
-  convertido a trazados (no depende de que la fuente esté cargada).
+- El punto del ¿ es el único detalle en color, en el verde de la web.
+- En el icono (favicon e iOS; también el avatar de X, que no está en el repo) se da la vuelta: fondo verde, matraz negro y punto blanco. El punto siempre es la pieza de otro color.
+- El logotipo es el texto `quedicelaciencia` en minúsculas, Geist SemiBold (600), convertido a trazados (no depende de que la fuente esté cargada).
 
 ## Archivos
 
@@ -17,54 +14,45 @@ verde, es la respuesta: lo que dice la mayoría de los estudios.
 | --- | --- |
 | `logo.svg` | Símbolo + logotipo en horizontal, sobre fondo claro |
 | `logo-dark.svg` | Igual, para fondos oscuros (`#0D0D0D`) |
-| `mark.svg` | Solo el símbolo (32×32) |
-| `../favicon.svg` | Favicon; cambia a versión clara si el navegador está en modo oscuro |
-| `../apple-touch-icon.png` | Icono de 180×180 para iOS (fondo blanco) |
+| `mark.svg` | Solo el símbolo, sobre fondo claro |
+| `../favicon.svg` | Favicon: cuadrado verde con el símbolo ajustado a la rejilla de 16 px; vale en modo claro y oscuro |
+| `../apple-touch-icon.png` | Icono de 180×180 para iOS (fondo verde) |
 
 ## Colores
 
 | Uso | Color |
 | --- | --- |
-| Tinta (burbuja y texto) | `#0D0D0D` |
-| Acento (barra de respuesta) | `#10A37F` |
-| Fondo / barras sobre la burbuja | `#FFFFFF` |
-| En fondo oscuro: burbuja y texto | `#FFFFFF`, barras `#0D0D0D` |
+| Tinta (matraz y texto) | `#0D0D0D` |
+| Punto del ¿ | `#10A37F` |
+| En fondo oscuro | matraz y texto `#FFFFFF`, el punto sigue en `#10A37F` |
+| Icono | fondo `#10A37F`, matraz `#0D0D0D`, punto `#FFFFFF` |
 
-El verde es el único color de la marca. Los colores de respuesta
-(no `#E5484D`, parcial `#F5A524`, sin efecto `#6E7F99`) son de la interfaz y
-**no** se usan en el logo.
+Los colores de respuesta (no `#E5484D`, parcial `#F5A524`, sin efecto `#6E7F99`) son de la interfaz y **no** se usan en el logo.
 
 ## Geometría
 
-- Rejilla de 32×32 unidades, pensada para caer en píxeles enteros a 16 y 32 px:
-  cuerpo de la burbuja de x 2–30, y 2–24, radio 6, cola hacia abajo a la izquierda.
-- Barras de 4 unidades de ancho con 2 de separación (2 px y 1 px a 16 px),
-  alturas 6 / 10 / 14.
-- Logotipo: texto a 30 unidades, separado 9 unidades del símbolo, con la altura
-  de la x centrada en el cuerpo de la burbuja.
+- Rejilla de 256 unidades. El trazo mide 32 y es igual en el cuello, la ladera y la base; esquinas exteriores con radio 10; las de dentro, 5; la punta del lado derecho, 6, y el arranque del cuello, 4.
+- El lado derecho sube solo un 40 %: esa abertura es lo que hace que se lea ¿ y no un triángulo.
+- Favicon: la misma forma ajustada a píxeles enteros a 16 px (trazo de 2 px, punto de 2×2), dentro de un cuadrado verde con radio de 3 px.
+- Horizontal: el símbolo mide un 30 % más que el logotipo (de la ascendente a la descendente) y va centrado con él; separación del 42 % del ancho del símbolo. En la cabecera se pinta a 27 px de alto, para que el texto quede del mismo tamaño que antes. En móvil, la portada lo baja a 22 px (regla en `index.html`).
 
 ## Tamaños mínimos
 
-- Símbolo: **16 px** (favicon). A 16 px las tres barras siguen separadas.
+- Símbolo: **16 px** (favicon).
 - Logo horizontal: **20 px de alto** en pantalla; por debajo, usar solo el símbolo.
-- Margen libre alrededor: al menos la mitad del alto del símbolo.
+- Margen libre alrededor: como mínimo, el alto del punto del ¿.
 
 ## No hacer
 
-- No cambiar el verde por otro color ni colorear las barras con los colores de respuesta.
-- No añadir sombras, degradados ni contornos.
-- No deformar ni reordenar las barras.
+- No estirarlo ni girarlo: boca abajo se convierte en un ?.
+- No usar los colores de respuesta ni pintar el matraz de verde.
+- No llenarlo de líquido, ni ponerle burbujas, sombras, degradados o contornos.
 
 ## Alternativas descartadas
 
-1. **Anillo con punto verde** (el marcador provisional). Limpio y legible, pero
-   genérico: recuerda a un botón de grabar o a una diana y no cuenta nada de
-   preguntas ni de evidencia.
-2. **Burbuja con punto verde** (rectangular y redonda). Transmite «conversación»,
-   pero no «ciencia». La versión redonda se parece demasiado al icono de WhatsApp.
-3. **Signo de interrogación con punto verde.** Muy directo, pero a 16 px el trazo
-   queda fino y pierde presencia junto a otras pestañas.
-4. **Lupa con punto.** Se lee como «buscar» en cualquier web; poco distintiva.
-5. **Burbuja redonda con barras** y **burbuja en contorno con barras**: la redonda
-   deja poco espacio para las barras y a 16 px se emborrona; la de contorno se ve
-   recargada a tamaño pequeño. Se eligió la burbuja rellena alineada a la rejilla.
+1. **Burbuja de diálogo con barras** (el logo anterior). Juntaba dos clichés: el bocadillo de chat y el gráfico de barras.
+2. **¿ con raya abajo.** A 16 px parecía el símbolo de la silla de ruedas.
+3. **Barra del veredicto partida.** Parecía una pastilla.
+4. **Tres puntos de certeza.** Parecían el «escribiendo…» de un chat.
+5. **¿ matraz redondo con líquido.** De lejos recordaba a una bomba de dibujos.
+6. **Erlenmeyer con líquido.** La base quedaba más gruesa que el lado.

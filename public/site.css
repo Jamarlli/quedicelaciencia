@@ -87,7 +87,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 12px 20px;
 }
 .brand { display: inline-flex; align-items: center; text-decoration: none; }
-.brand img { display: block; height: 24px; width: auto; }
+.brand img { display: block; height: 27px; width: auto; }
 .nav { display: flex; align-items: center; gap: 4px; font-size: 14px; }
 .nav a {
   min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
