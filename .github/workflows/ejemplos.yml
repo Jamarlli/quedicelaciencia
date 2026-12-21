@@ -1,0 +1,74 @@
+name: Ejemplos
+
+# Preguntas de ejemplo de la demo pública (scripts/ejemplos.mjs): se analizan en producción con la
+# clave de acceso para que cualquiera vea su resultado guardado sin ella. A mano, desde Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "analizar · aprobar · veredicto · uso"
+        required: true
+        default: uso
+      slugs:
+        description: "Para aprobar o veredicto: slugs separados por comas (en veredicto, vacío = todas las destacadas)"
+        required: false
+        default: ""
+      exhaustiva:
+        description: "Al analizar, seguir con la búsqueda exhaustiva"
+        required: false
+        default: "true"
+      solo:
+        description: "Al analizar, solo las preguntas que contengan alguno de estos textos (separados por |)"
+        required: false
+        default: ""
+      refrescar:
+        description: "Al analizar, repetir la búsqueda aunque esté guardada"
+        required: false
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+
+concurrency:
+  group: ejemplos
+  cancel-in-progress: false
+
+jobs:
+  analizar:
+    if: inputs.modo == 'analizar'
+    runs-on: ubuntu-latest
+    # Lo normal son unos minutos por pregunta; los topes del script (10 + 10 + 15 min) son para atascos
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [es, en]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/ejemplos.mjs analizar ${{ matrix.lang }}
+        env:
+          ACCESS_KEY: ${{ secrets.E2E_ACCESS_KEY }}
+          ADMIN_KEY: ${{ secrets.E2E_ADMIN_KEY }}
+          EXHAUSTIVA: ${{ inputs.exhaustiva }}
+          SOLO: ${{ inputs.solo }}
+          REFRESCAR: ${{ inputs.refrescar }}
+
+  otro:
+    if: inputs.modo != 'analizar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/ejemplos.mjs "$MODO" "$SLUGS"
+        env:
+          MODO: ${{ inputs.modo }}
+          SLUGS: ${{ inputs.slugs }}
+          ADMIN_KEY: ${{ secrets.E2E_ADMIN_KEY }}

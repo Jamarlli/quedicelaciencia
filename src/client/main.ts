@@ -1,11 +1,13 @@
 // Interfaz: orquesta la búsqueda llamando al Worker por lotes y pinta los resultados según llegan.
 
-import { type I18nKey, type Lang, DICTIONARIES, LANGS, num, pctText, t as translate, toLang } from "../core/i18n";
+import { dec, type I18nKey, type Lang, LANGS, num, pctText, t as translate, toLang } from "../core/i18n";
 import { type AnalysisResult, ApiError, type AppConfig, type PaperResult } from "../core/models";
+import type { GalleryRow } from "../worker/db";
 import { type Api, type Progress, SearchSession, sourceLabel } from "../core/pipeline";
 import type { Correction } from "../core/reliability";
 import { withPublicAbstract } from "../core/excerpt";
 import { looksSpanish } from "../core/language";
+import { esc, label as labelIn, paperHtml, questionHtml, reviewsHtml, summaryHtml, VERDICT_DOT, verdictHtml } from "../core/marcado";
 import { plainSummary } from "../core/summary";
 import { MYMEMORY_URL, translateEsEn } from "../core/translate";
 import { openalexSearch } from "./openalex";
@@ -34,16 +36,13 @@ function initialLang(): Lang {
 }
 let lang: Lang = initialLang();
 const t = (key: I18nKey, params?: Record<string, string | number>) => translate(lang, key, params);
-// Etiquetas de respuestas y diseños (claves dinámicas; si faltara alguna, la clave cruda)
-const label = (kind: "answer" | "design" | "headline" | "certainty", key: string) => {
-  const k = `${kind}.${key}` as I18nKey;
-  return k in DICTIONARIES[lang] ? t(k) : key;
-};
+const label = (kind: string, key: string) => labelIn(lang, kind, key);
 
 /** Textos fijos de la página (atributos data-i18n) en el idioma actual. */
 function applyStaticTexts() {
   document.documentElement.lang = lang;
   document.title = t("page.title");
+  $("hero-title").innerHTML = questionHtml(t("hero.title"));
   document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n as I18nKey)));
   document.querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder as I18nKey)));
   document.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle as I18nKey)));
@@ -57,7 +56,6 @@ function applyStaticTexts() {
   ($("new-question") as HTMLAnchorElement).href = `/${lang}/`;
   renderExamples();
   const sw = $("lang-switch") as HTMLAnchorElement;
-  sw.textContent = t("page.lang_switch");
   sw.href = `/${other}/${location.search}`;
   sw.hreflang = other;
   sw.lang = other;
@@ -131,16 +129,7 @@ const api: Api = {
 
 // ---- utilidades de pintado
 
-const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const pct = (x: number | null | undefined) => (x == null ? "–" : Math.round(x * 100) + "%");
-const color = (k: string) => `var(--${k})`;
-
-const VERDICT_COLORS: Record<string, string> = {
-  yes: "yes", likely_yes: "yes", mixed: "partial", no_evidence: "inconclusive",
-  no_effect: "no_effect", likely_no: "no", no: "no", insufficient: "not_addressed",
-};
-const CERTAINTY_LEVEL: Record<string, number> = { "muy baja": 1, baja: 2, moderada: 3, alta: 4 };
+const pct = (x: number | null | undefined) => (x == null ? "–" : pctText(lang, x));
 
 // ---- configuración inicial
 
@@ -185,7 +174,7 @@ function loadAnalytics(token: string) {
 
 // ---- galería de la portada (#18): preguntas destacadas, con enlace a su página
 
-let gallery: { slug: string; question: string }[] = [];
+let gallery: GalleryRow[] = [];
 async function loadGallery() {
   try {
     gallery = (await (await fetch("/api/gallery")).json()) as typeof gallery;
@@ -194,18 +183,36 @@ async function loadGallery() {
   }
   renderGallery();
 }
-function renderGallery() {
-  // Solo las preguntas escritas en el idioma de la web
-  const shown = gallery.filter((g) => looksSpanish(g.question) === (lang === "es"));
-  $("gallery").innerHTML = shown.length
-    ? `<h2>${esc(t("gallery.title"))}</h2><ul>${shown.map((g) => `<li><a href="/${lang}/q/${esc(g.slug)}">${esc(g.question)}</a></li>`).join("")}</ul>`
-    : "";
+
+const MAX_GALLERY = 6;
+const ICON_ARROW = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>`;
+
+/** «Probablemente no · certeza baja · 9 estudios responden»: la respuesta en negrita y cada dato sin partir. */
+function galleryLine(g: GalleryRow) {
+  if (!g.label || !g.certainty || g.n_relevant == null) return "";
+  const text = t(g.n_relevant === 1 ? "gallery.line_one" : "gallery.line", { answer: "{answer}", certainty: label("certainty", g.certainty), n: num(lang, g.n_relevant) });
+  return esc(text)
+    .split(" · ")
+    .map((part) => `<span class="nw">${part.replace("{answer}", `<b>${esc(label("headline_short", g.label!))}</b>`)}</span>`)
+    .join(" · ");
 }
 
-// Preguntas de ejemplo bajo la caja: rellenan la pregunta y la lanzan
-const EXAMPLES: I18nKey[] = ["ex.1", "ex.2", "ex.3", "ex.4"];
+function galleryRow(g: GalleryRow) {
+  const line = galleryLine(g);
+  const dot = g.label ? `<span class="pt ${VERDICT_DOT[g.label] ?? "inconclusive"}" aria-hidden="true"></span>` : `<span class="pt none" aria-hidden="true"></span>`;
+  return `<li><a class="q-row" href="/${lang}/q/${esc(g.slug)}">${dot}<span><span class="q">${esc(g.question)}</span>${line ? `<span class="v">${line}</span>` : ""}</span>${ICON_ARROW}</a></li>`;
+}
+
+function renderGallery() {
+  // Solo las preguntas escritas en el idioma de la web
+  const shown = gallery.filter((g) => looksSpanish(g.question) === (lang === "es")).slice(0, MAX_GALLERY);
+  $("gallery").innerHTML = shown.length ? `<h2 id="gallery-title">${esc(t("gallery.title"))}</h2><ul class="rows">${shown.map(galleryRow).join("")}</ul>` : "";
+}
+
+// Preguntas de ejemplo bajo la caja: con su etiqueta corta, rellenan la pregunta guardada y la lanzan
+const EXAMPLES = ["ex.1", "ex.2", "ex.3", "ex.4"] as const;
 function renderExamples() {
-  $("examples").innerHTML = EXAMPLES.map((k) => `<button type="button" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join("");
+  $("examples").innerHTML = EXAMPLES.map((k) => `<button type="button" data-q="${esc(t(k))}">${esc(t(`${k}_short`))}</button>`).join("");
   document.querySelectorAll<HTMLButtonElement>("#examples button").forEach((b) =>
     b.addEventListener("click", () => {
       (document.querySelector("input[name=question]") as HTMLInputElement).value = b.dataset.q ?? "";
@@ -214,11 +221,20 @@ function renderExamples() {
   );
 }
 
-/** Con resultados, la portada pasa a modo conversación: la caja de la pregunta baja al final. */
+/**
+ * Con resultados, el campo y el progreso bajan al final de la página. Se mueve el nodo (no el orden
+ * con CSS) para que el foco siga al orden visual, y solo si cambia de sitio: render() llama en cada
+ * actualización. Turnstile se queda en #form y no se recrea.
+ */
 function setMode(hasResults: boolean) {
   document.body.classList.toggle("has-results", hasResults);
   $("new-question").hidden = !hasResults;
-  $("results").style.display = hasResults ? "flex" : "none";
+  const box = $("ask-box");
+  const to = $(hasResults ? "ask-end" : "ask-home");
+  if (box.parentElement === to) return;
+  const focused = box.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+  to.insertBefore(box, to.firstChild);
+  focused?.focus({ preventScroll: true });
 }
 
 // ---- Turnstile (#14): captcha invisible de Cloudflare; el token se pide al empezar una búsqueda nueva
@@ -280,9 +296,14 @@ async function turnstileToken(): Promise<string | undefined> {
 
 // ---- búsqueda
 
+// Cuadraditos encendidos según la fase
+const STAGE_PIPS: Record<Progress["stage"], number> = { planning: 1, searching: 2, classifying: 3, exhaustive: 4, done: 4 };
+const setPips = (on: number) => document.querySelectorAll("#busy-pips i").forEach((i, k) => i.classList.toggle("on", k < on));
+
 function showProgress(p: Progress) {
   const params = { classified: p.classified, found: p.found };
-  $("spinner").textContent =
+  setPips(STAGE_PIPS[p.stage]);
+  $("spinner-text").textContent =
     p.stage === "planning" ? t("progress.planning")
     : p.stage === "searching" ? t("progress.searching")
     : p.stage === "classifying" ? t("progress.classifying", params)
@@ -292,8 +313,11 @@ function showProgress(p: Progress) {
 
 function setBusy(busy: boolean) {
   ($("submit") as HTMLButtonElement).disabled = busy;
-  $("stop").hidden = !busy;
-  $("spinner").style.display = busy ? "inline-flex" : "none";
+  $("busy").hidden = !busy;
+  if (busy) {
+    setPips(0);
+    $("spinner-text").textContent = t("form.busy");
+  }
   renderMore();
   renderShare();
 }
@@ -304,7 +328,7 @@ async function run(task: (signal: AbortSignal) => Promise<AnalysisResult>) {
   const controller = new AbortController();
   running = controller;
   setBusy(true);
-  $("error").style.display = "none";
+  $("error").hidden = true;
   try {
     data = await task(controller.signal);
     render();
@@ -316,7 +340,7 @@ async function run(task: (signal: AbortSignal) => Promise<AnalysisResult>) {
     }
     setMode(false);
     $("error").textContent = (err as Error).message;
-    $("error").style.display = "block";
+    $("error").hidden = false;
   } finally {
     if (running === controller) {
       running = null;
@@ -394,24 +418,23 @@ function renderMore() {
   const max = config?.exhaustive_max ?? 1000;
   // Sin la clave de la versión de prueba solo se ve lo guardado: nada que cueste
   const canSpend = !config?.access_required || !!accessKey();
+  const texts: string[] = [];
+  const buttons: string[] = [];
+  if (data.exhaustive_done) texts.push(t("more.done", { n }));
+  else if (data.limit_reached || n >= max) texts.push(t("more.max", { n }));
+  else if (session.remaining > 0 && canSpend) {
+    texts.push(t("more.next", { next: num(lang, Math.min(session.remaining, max - n)), total: num(lang, data.total_found) }));
+    buttons.push(`<button type="button" id="exhaustive" class="btn primary">${esc(t("more.continue"))}</button>`);
+  } else if (data.cached) texts.push(t("more.cached_done", { n }));
   // Resultado de la caché: se puede repetir la búsqueda desde cero
-  const refresh = data.cached && canSpend ? `<button type="button" id="refresh" class="btn">${esc(t("more.refresh"))}</button>` : "";
-  if (data.exhaustive_done) {
-    more.innerHTML = `<div class="more"><span>${esc(t("more.done", { n }))}</span></div>`;
-  } else if (data.limit_reached || n >= max) {
-    more.innerHTML = `<div class="more"><span>${esc(t("more.max", { n }))}</span></div>`;
-  } else if (session.remaining > 0 && canSpend) {
-    const next = Math.min(session.remaining, max - n);
-    more.innerHTML = `<div class="more"><span>${esc(t("more.next", { next: num(lang, next), total: num(lang, data.total_found) }))}</span>
-      <button type="button" id="exhaustive" class="btn">${esc(t("more.continue"))}</button></div>`;
-    $("exhaustive").addEventListener("click", exhaustive);
-  } else {
-    more.innerHTML = data.cached ? `<div class="more"><span>${esc(t("more.cached_done", { n }))}</span></div>` : "";
+  if (data.cached && canSpend) {
+    texts.push(t("more.refresh_help"));
+    buttons.push(`<button type="button" id="refresh" class="btn">${esc(t("more.refresh"))}</button>`);
   }
-  if (refresh) {
-    more.insertAdjacentHTML("beforeend", `<div class="more"><span>${esc(t("more.refresh_help"))}</span>${refresh}</div>`);
-    $("refresh").addEventListener("click", () => startSearch(true));
-  }
+  more.innerHTML =
+    texts.map((x) => `<p class="more-papers">${esc(x)}</p>`).join("") + (buttons.length ? `<div class="buttons">${buttons.join("")}</div>` : "");
+  document.getElementById("exhaustive")?.addEventListener("click", exhaustive);
+  document.getElementById("refresh")?.addEventListener("click", () => startSearch(true));
 }
 
 function explanation() {
@@ -420,9 +443,9 @@ function explanation() {
   return t("explanation.main", {
     n: v.n_relevant,
     strong: v.n_strong ?? "?",
-    support: pctText(v.shares.support),
-    against: pctText(v.shares.against),
-    neutral: pctText(v.shares.neutral),
+    support: pctText(lang, v.shares.support),
+    against: pctText(lang, v.shares.against),
+    neutral: pctText(lang, v.shares.neutral),
   });
 }
 
@@ -430,58 +453,33 @@ const ICON_LINK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" s
 const ICON_SHARE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>`;
 const ICON_CHECK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>`;
 
-/** Barra con el peso a favor / en contra / no concluyente del veredicto y su leyenda. */
-function sharesHtml() {
-  const s = data!.verdict!.shares;
-  const parts: [string, number, I18nKey][] = [
-    ["yes", s.support, "verdict.support"],
-    ["no", s.against, "verdict.against"],
-    ["inconclusive", s.neutral, "verdict.neutral"],
-  ];
-  const shown = parts.filter(([, x]) => x > 0);
-  if (!shown.length) return "";
-  const label = shown.map(([, x, k]) => t(k, { pct: pctText(x) })).join(", ");
-  return `<div class="vbar" role="img" aria-label="${esc(label)}">${shown
-    .map(([c, x]) => `<span style="width:${(100 * x).toFixed(1)}%;background:${color(c)}"></span>`)
-    .join("")}</div>
-    <div class="vlegend">${shown.map(([c, x, k]) => `<span><span class="dot" style="background:${color(c)}"></span>${esc(t(k, { pct: pctText(x) }))}</span>`).join("")}</div>`;
-}
-
 function renderVerdict() {
   const v = data!.verdict;
   if (!v) {
     $("verdict").innerHTML = "";
     return;
   }
-  const level = CERTAINTY_LEVEL[v.certainty] ?? 1;
-  const dots = [1, 2, 3, 4].map((i) => `<i class="${i <= level ? "on" : ""}"></i>`).join("");
-  const score = `${v.score >= 0 ? "+" : ""}${v.score.toFixed(2)}`;
-  $("verdict").innerHTML = `
-    <div class="verdict">
-      <div class="kicker">${esc(t("verdict.kicker"))}</div>
-      <div class="vhead">
-        <h2>${esc(label("headline", v.label))}</h2>
-        <span class="certainty ${level >= 3 ? "high" : ""}">${dots} ${esc(t("verdict.certainty"))} <b>${esc(label("certainty", v.certainty))}</b></span>
-      </div>
-      ${sharesHtml()}
-      ${summaryHtml()}
-      ${data!.human_focus !== false ? `<p class="health">${esc(t("disclaimer.health"))}</p>` : ""}
-      <div class="actions">
-        <span id="share"></span>
-        <details><summary>${esc(t("verdict.how"))}</summary>
-          <div class="how">
-            <p>${esc(explanation())}</p>
-            <ul>
-              <li>${esc(t("how.weights"))}</li>
-              <li>${esc(t("how.headline", { score }))}</li>
-              <li>${esc(t("how.corrections"))}</li>
-              <li>${esc(t("how.certainty"))}</li>
-              <li>${esc(t("how.disclaimer"))}</li>
-            </ul>
-          </div>
-        </details>
-      </div>
-    </div>`;
+  const score = `${v.score >= 0 ? "+" : ""}${dec(lang, v.score)}`;
+  const summary = plainSummary(v, data!.results, lang, data!.human_focus ?? true);
+  $("verdict").innerHTML = `<section class="verdict" aria-labelledby="answer">
+    ${verdictHtml(lang, v)}
+    ${summaryHtml(lang, summary, data!.results, { health: data!.human_focus !== false, newTab: true, fallback: explanation() })}
+    <div class="actions">
+      <span id="share"></span>
+      <details><summary>${esc(t("verdict.how"))}</summary>
+        <div class="how">
+          <p>${esc(explanation())}</p>
+          <ul>
+            <li>${esc(t("how.weights"))}</li>
+            <li>${esc(t("how.headline", { score }))}</li>
+            <li>${esc(t("how.corrections"))}</li>
+            <li>${esc(t("how.certainty"))}</li>
+            <li>${esc(t("how.disclaimer"))}</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>`;
 }
 
 /** Texto de una corrección de fiabilidad en el idioma actual (con sus datos, si los trae). */
@@ -507,10 +505,10 @@ function renderCorrections() {
     const n = groups.reduce((a, k) => a + k.papers.length, 0);
     const head = groups.length === 1 ? t("corr.groups_one", { n }) : t("corr.groups", { n, groups: groups.length });
     items.push(`<li><details><summary>${esc(head)}</summary>
-      <ul style="margin-top:8px">${groups.map((k) => `<li>${esc(correctionText(k))}</li>`).join("")}</ul></details></li>`);
+      <ul>${groups.map((k) => `<li>${esc(correctionText(k))}</li>`).join("")}</ul></details></li>`);
   }
-  $("corrections").innerHTML = `<details class="fold"><summary>${esc(t("corr.title"))}<span class="count">${cs.length}</span></summary>
-    <div class="fold-body"><ul>${items.join("")}</ul></div></details>`;
+  $("corrections").innerHTML = `<section class="proof small" aria-labelledby="corr"><h2 id="corr">${esc(t("corr.title"))} <span class="count">${cs.length}</span></h2>
+    <ul>${items.join("")}</ul></section>`;
 }
 
 // Factor de fiabilidad de cada paper (1 si no hay corrección)
@@ -520,62 +518,14 @@ function reliabilityFactor(id: string) {
   return f;
 }
 
-// Resumen en lenguaje llano (en el idioma de la web): cada [n] es una píldora que enlaza al paper
-function summaryHtml() {
-  const s = plainSummary(data!.verdict, data!.results, lang, data!.human_focus ?? true);
-  if (!s) return `<p class="plain">${esc(explanation())}</p>`;
-  const byN = new Map(s.citations.map((c) => [c.n, c]));
-  const text = esc(s.text).replace(/\s?\[(\d+)\]/g, (m, n: string) => {
-    const c = byN.get(Number(n));
-    if (!c) return m;
-    return c.url
-      ? ` <a class="cite" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title)}">${n}</a>`
-      : ` <span class="cite" title="${esc(c.title)}">${n}</span>`;
-  });
-  const refs = s.citations
-    .map((c) => `<li>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>` : esc(c.title)}${c.year ? ` <span class="src">${c.year}</span>` : ""}</li>`)
-    .join("");
-  return `<p class="plain">${text}</p>${refs ? `<ol class="refs">${refs}</ol>` : ""}`;
-}
-
-function renderReviews() {
-  const v = data!.verdict;
-  const reviews = data!.results
-    .filter((r) => r.classification?.design === "meta_analysis" && r.classification.answer !== "not_addressed")
-    .slice(0, 6);
-  if (!v) {
-    $("reviews").innerHTML = "";
-    return;
-  }
-  if (!reviews.length) {
-    $("reviews").innerHTML = `<details class="fold"><summary>${esc(t("reviews.title"))}<span class="count">0</span></summary>
-      <div class="fold-body"><span class="src">${esc(t("reviews.none"))}</span></div></details>`;
-    return;
-  }
-  const counts = Object.entries(v.reviews.counts)
-    .filter(([, c]) => c > 0)
-    .map(([k, c]) => `<span><span class="dot" style="background:${color(k)}"></span> ${esc(label("answer", k))} ${c}</span>`)
-    .join("");
-  $("reviews").innerHTML = `<details class="fold"><summary>${esc(t("reviews.title"))}<span class="count">${v.reviews.total}</span></summary>
-    <div class="fold-body">
-    <div class="counts">${counts}</div>
-    <ul>${reviews
-      .map((r) => {
-        const p = r.paper;
-        const c = r.classification!;
-        const title = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title);
-        return `<li><span class="dot" style="background:${color(c.answer)}" title="${esc(label("answer", c.answer))}"></span><span>${title} <span class="src">${esc(label("answer", c.answer))} · ${esc(p.year ?? "")}</span></span></li>`;
-      })
-      .join("")}</ul></div></details>`;
-}
-
 function render() {
   if (!data) return;
-  $("bubble").innerHTML = data.question_en && data.question_en !== data.question
-    ? `${esc(data.question)}<span class="src">${esc(data.question_en)}</span>`
-    : esc(data.question);
+  $("asked").innerHTML = questionHtml(data.question);
+  const en = $("asked-en");
+  en.hidden = !data.question_en || data.question_en === data.question;
+  en.textContent = t("qpage.searched_en", { q: data.question_en ?? "" });
   renderVerdict();
-  renderReviews();
+  $("reviews").innerHTML = data.verdict ? reviewsHtml(lang, data.results, { newTab: true }) : "";
   if (data.verdict) renderCorrections();
   else $("corrections").innerHTML = "";
   $("notices").innerHTML = data.notices.map((n) => `<div>${esc(n)}</div>`).join("");
@@ -588,19 +538,15 @@ function render() {
     (data.backend !== "jev" ? ` · backend: <b>${esc(data.backend)}</b>` : "") +
     (errors ? ` · <b>${esc(t("meta.errors", { n: errors }))}</b>` : "");
 
-  const classified = Object.values(data.summary).reduce((a, b) => a + b, 0) || 1;
-  $("bar").innerHTML = Object.entries(data.summary)
-    .filter(([, c]) => c > 0)
-    .map(([k, c]) => `<span title="${esc(label("answer", k))}: ${c}" style="width:${(100 * c) / classified}%;background:${color(k)}"></span>`)
-    .join("");
-  $("legend").innerHTML = Object.entries(data.summary)
-    .filter(([, c]) => c > 0)
+  $("papers-count").textContent = String(n);
+  const counts = Object.entries(data.summary).filter(([, c]) => c > 0);
+  $("legend").innerHTML = counts
     .map(
-      ([k, c]) => `<button type="button" class="chip ${filter === k ? "active" : ""}" data-k="${k}" aria-pressed="${filter === k}">
-        <span class="dot" style="background:${color(k)}"></span>${esc(label("answer", k))} <b>${c}</b></button>`,
+      ([k, c]) =>
+        `<button type="button" class="btn${filter === k ? " primary" : ""}" data-k="${k}" aria-pressed="${filter === k}"><span class="pt ${k}"></span>${esc(label("answer", k))} <b>${c}</b></button>`,
     )
     .join("");
-  document.querySelectorAll<HTMLElement>("#legend .chip").forEach((el) =>
+  document.querySelectorAll<HTMLElement>("#legend button").forEach((el) =>
     el.addEventListener("click", () => {
       filter = filter === el.dataset.k ? null : (el.dataset.k ?? null);
       render();
@@ -628,8 +574,8 @@ function renderShare() {
   const url = `${location.origin}/${lang}/q/${data.slug}`;
   const native = typeof navigator.share === "function";
   box.innerHTML = `<input id="share-url" readonly value="${esc(url)}" aria-label="${esc(t("share.link"))}" tabindex="-1">
-    <button type="button" class="icon-btn" id="share-copy" title="${esc(t("share.copy"))}" aria-label="${esc(t("share.copy"))}">${ICON_LINK}</button>
-    ${native ? `<button type="button" class="icon-btn" id="share-native" title="${esc(t("share.native"))}" aria-label="${esc(t("share.native"))}">${ICON_SHARE}</button>` : ""}`;
+    <button type="button" class="btn" id="share-copy">${ICON_LINK}<span>${esc(t("share.copy"))}</span></button>
+    ${native ? `<button type="button" class="btn" id="share-native">${ICON_SHARE}<span>${esc(t("share.native"))}</span></button>` : ""}`;
   $("share-copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -637,9 +583,7 @@ function renderShare() {
       ($("share-url") as HTMLInputElement).select();
       document.execCommand("copy");
     }
-    $("share-copy").innerHTML = ICON_CHECK;
-    $("share-copy").title = t("share.copied");
-    $("share-copy").setAttribute("aria-label", t("share.copied"));
+    $("share-copy").innerHTML = `${ICON_CHECK}<span>${esc(t("share.copied"))}</span>`;
   });
   if (native) {
     $("share-native").addEventListener("click", () => {
@@ -654,7 +598,7 @@ const REPORT_OPTIONS = ["yes", "partial", "no_effect", "no", "inconclusive"] as 
 function openReport(button: HTMLButtonElement) {
   const r = data?.results.find((x) => x.paper.source_id === button.dataset.id);
   if (!r || !data?.search_id) return;
-  const cell = button.closest(".paper")!;
+  const body = button.closest(".paper")!.querySelector(".body")!;
   const options = [...REPORT_OPTIONS.filter((k) => k !== r.classification?.answer).map((k) => [k, label("answer", k)]), ["not_relevant", t("fb.not_relevant")]];
   const form = document.createElement("form");
   form.className = "report-form";
@@ -662,7 +606,7 @@ function openReport(button: HTMLButtonElement) {
     <label>${esc(t("fb.comment"))}<textarea name="comment" maxlength="500" rows="2"></textarea></label>
     <div class="row"><button type="button" class="btn cancel">${esc(t("fb.cancel"))}</button> <button type="submit" class="btn primary">${esc(t("fb.send"))}</button></div>`;
   button.hidden = true;
-  cell.appendChild(form);
+  body.appendChild(form);
   form.querySelector(".cancel")!.addEventListener("click", () => {
     form.remove();
     button.hidden = false;
@@ -677,55 +621,47 @@ function openReport(button: HTMLButtonElement) {
         comment: String(f.get("comment") ?? "").trim() || undefined,
         paper: r.paper,
       });
-      form.outerHTML = `<div class="src">${esc(t("fb.thanks"))}</div>`;
+      form.outerHTML = `<p class="src"><span class="pt yes"></span> ${esc(t("fb.thanks"))}</p>`;
     } catch (err) {
-      form.insertAdjacentHTML("beforeend", `<div class="src" style="color:var(--no)">${esc((err as Error).message)}</div>`);
+      form.insertAdjacentHTML("beforeend", `<p class="src"><span class="pt no"></span> ${esc((err as Error).message)}</p>`);
     }
   });
 }
 
-function weightNote(id: string) {
-  const f = reliabilityFactor(id);
-  if (f === 1) return "";
-  return f === 0
-    ? ` · <span title="${esc(t("row.retracted_title"))}">${esc(t("row.retracted"))}</span>`
-    : ` · <span title="${esc(t("row.group_title", { f: f.toFixed(2) }))}">${esc(t("row.group", { f: f.toFixed(2) }))}</span>`;
-}
+const note = (text: string, title = "") => `<span class="note"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
 
+/** Fila de un paper: el marcado común más lo que solo tiene la portada (cifras, fuentes, abstract y reporte). */
 function row(r: PaperResult) {
   const p = r.paper;
   const c = r.classification;
-  const title = p.url
-    ? `<a class="p-title" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`
-    : `<span class="p-title">${esc(p.title)}</span>`;
-  const where = (p.sources?.length ? p.sources : p.source ? [p.source] : []).map(sourceLabel).join(" + ");
-  const src = [p.authors, p.journal, p.year, where, p.via].filter(Boolean).map(esc).join(" · ");
-  // Versión legal gratuita (acceso abierto, #56)
-  const free = p.oa_url ? `<a class="oa" href="${esc(p.oa_url)}" target="_blank" rel="noopener">${esc(t("row.free"))} ↗</a>` : "";
   // Abstract completo solo con licencia abierta; si no, el extracto y el enlace al original (#21)
   const shown = withPublicAbstract(p);
-  const abstract = shown.abstract_is_excerpt
-    ? `<p class="excerpt" title="${esc(t("row.excerpt_note"))}">«${esc(shown.abstract)}»${p.url ? ` <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t("row.read_source"))}</a>` : ""}</p>`
-    : `<details><summary>${esc(t("row.abstract"))}</summary><p>${esc(p.abstract)}</p></details>`;
-  if (!c) {
-    return `<tr><td><div class="paper">
-      <div class="p-meta"><span class="dot" style="background:var(--no)"></span>${esc(t("row.error"))}</div>
-      ${title}<div class="src">${esc(r.error)}</div></div></td></tr>`;
-  }
-  const raw = c.answer !== c.raw_answer ? t("row.model_said", { answer: label("answer", c.raw_answer) }) : "";
-  const answer = `<span class="${c.uncertain ? "unc" : ""}" title="${c.uncertain ? esc(t("row.uncertain")) : ""}${esc(raw)}">${esc(label("answer", c.answer))}${c.uncertain ? " ?" : ""}</span>`;
-  const humans = c.humans < 0.5 ? t("row.non_human") : "";
-  const numbers = `${esc(t("th.relevance"))} ${pct(c.relevance)} · ${esc(t("th.confidence"))} ${pct(c.answer_confidence)}`;
-  const weight = c.weight > 0 ? ` · <span title="${esc(t("th.weight_title"))}">${esc(t("th.weight"))} ${c.weight.toFixed(2)}</span>` : "";
+  const where = (p.sources?.length ? p.sources : p.source ? [p.source] : []).map(sourceLabel).join(" + ");
+  const srcExtra = [where, p.via, shown.abstract_is_excerpt ? t("row.excerpt_note") : ""]
+    .filter(Boolean)
+    .map((x) => `<span class="nw">${esc(x)}</span>`)
+    .join(" · ");
+  if (!c) return paperHtml(lang, r, { srcExtra, newTab: true });
+  const raw = c.answer !== c.raw_answer ? t("row.model_said", { answer: label("answer", c.raw_answer) }).trim() : "";
+  const f = reliabilityFactor(p.source_id);
+  const metaExtra = [
+    c.uncertain ? note(t("row.uncertain"), raw) : raw ? note(raw) : "",
+    c.humans < 0.5 ? note(t("row.non_human").replace(" · ", "")) : "",
+    f === 0 ? note(t("row.retracted"), t("row.retracted_title")) : f !== 1 ? note(t("row.group", { f: dec(lang, f) }), t("row.group_title", { f: dec(lang, f) })) : "",
+  ].join("");
+  // Las cifras de la clasificación, en una sola línea pequeña al final de la fila
+  const nums = [
+    note(`${t("th.relevance")} ${pct(c.relevance)}`),
+    note(`${t("th.confidence")} ${pct(c.answer_confidence)}`),
+    c.weight > 0 ? note(`${t("th.weight")} ${dec(lang, c.weight)}`, t("th.weight_title")) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const abstractHtml = shown.abstract_is_excerpt || !p.abstract ? "" : `<details><summary class="chev">${esc(t("row.abstract"))}</summary><p>${esc(p.abstract_display || p.abstract)}</p></details>`;
   // «¿Mal clasificado?» (#19): solo si la búsqueda está guardada
   const report = data?.search_id ? `<button type="button" class="link-btn report" data-id="${esc(p.source_id)}">${esc(t("fb.open"))}</button>` : "";
-  return `<tr><td><article class="paper">
-    <div class="p-meta"><span class="dot" style="background:${color(c.answer)}"></span>${answer} · ${esc(label("design", c.design))}${esc(humans)}${weight}${weightNote(p.source_id)}</div>
-    ${title}
-    <div class="src">${src}</div>
-    ${abstract}
-    <div class="p-actions">${free}<span class="src">${numbers}</span>${report}</div>
-  </article></td></tr>`;
+  const actsExtra = `${report}<span class="nums">${nums}</span>`;
+  return paperHtml(lang, r, { metaExtra, srcExtra, abstractHtml, actsExtra, newTab: true });
 }
 
 $("download").addEventListener("click", () => {

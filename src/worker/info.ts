@@ -4,8 +4,9 @@
  * aplicación hace hoy: si cambia el funcionamiento, hay que actualizarlas.
  */
 
-import type { Lang } from "../core/i18n";
-import { HEAD_LINKS, siteFooter, siteHeader } from "./layout";
+import { type Lang, LANGS, t } from "../core/i18n";
+import { esc } from "../core/marcado";
+import { headHtml, siteFooter, siteHeader } from "./layout";
 
 export type InfoPage = "how" | "privacy";
 
@@ -14,7 +15,6 @@ export const INFO_PATHS: Record<InfoPage, Record<Lang, string>> = {
   privacy: { es: "/es/privacidad", en: "/en/privacy" },
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function contact(lang: Lang, email: string): string {
   if (email) return `<a href="mailto:${esc(email)}">${esc(email)}</a>`;
@@ -236,38 +236,30 @@ function privacy(lang: Lang, email: string, analytics = false): { title: string;
 
 // Lo propio de las páginas de texto; el resto, en /site.css
 const STYLE = `
-  .wrap { padding-top: 40px; padding-bottom: 48px; }
-  h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; }
-  h2 { margin: 32px 0 8px; font-size: 18px; font-weight: 600; }
+  main.col { padding-top: 56px; }
+  main.col > * { max-width: var(--read); }
+  h1 { margin: 0 0 16px; font-size: 46px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 { margin: 48px 0 8px; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
   p, li { color: var(--muted); }
-  b { color: var(--text); font-weight: 500; }
+  b { color: var(--ink); font-weight: 500; }
   li { margin: 6px 0; }
   main a { color: var(--accent-ink); }
-  .more { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
-  @media (max-width: 600px) { h1 { font-size: 27px; } }
+  .more { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
+  @media (max-width: 600px) { main.col { padding-top: 28px; } h1 { font-size: 34px; } }
 `;
 
 export function renderInfoPage(page: InfoPage, lang: Lang, origin: string, email = "", analytics = false): string {
   const content = page === "how" ? HOW[lang] : privacy(lang, email, analytics);
   const other: Lang = lang === "es" ? "en" : "es";
-  const alts = (["es", "en"] as Lang[]).map((l) => `<link rel="alternate" hreflang="${l}" href="${origin}${INFO_PATHS[page][l]}">`).join("\n");
+  const alternates = Object.fromEntries(LANGS.map((l) => [l, `${origin}${INFO_PATHS[page][l]}`])) as Record<Lang, string>;
   const links = (["how", "privacy"] as InfoPage[])
     .map((p) => `<a href="${INFO_PATHS[p][lang]}">${p === "how" ? HOW[lang].title : privacy(lang, email).title}</a>`)
     .join(" · ");
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(content.title)} — quedicelaciencia</title>
-<link rel="canonical" href="${origin}${INFO_PATHS[page][lang]}">
-${alts}
-${HEAD_LINKS}
-<style>${STYLE}</style>
-</head>
+  const description = t(lang, page === "how" ? "info.how_description" : "info.privacy_description");
+  return `${headHtml({ lang, title: `${content.title} — quedicelaciencia`, description, url: alternates[lang], origin, alternates, index: true, ogType: "website", style: STYLE })}
 <body>
 ${siteHeader(lang, INFO_PATHS[page][other])}
-<main class="wrap">
+<main class="col">
   <h1>${esc(content.title)}</h1>
   ${content.body}
   <p class="more">${links}</p>

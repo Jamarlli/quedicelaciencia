@@ -10,6 +10,7 @@ node_modules/
 public/app.js
 public/app.js.map
 public/admin/admin.js
+public/en/
 
 # Tests
 test-results/

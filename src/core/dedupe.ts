@@ -53,7 +53,12 @@ export function mergeInto(target: Paper, other: Paper): void {
   if (other.publication_types.includes(RETRACTED_TYPE) && !target.publication_types.includes(RETRACTED_TYPE)) {
     target.publication_types = [...target.publication_types, RETRACTED_TYPE];
   }
-  if ((other.abstract?.length ?? 0) > (target.abstract?.length ?? 0)) target.abstract = other.abstract;
+  if ((other.abstract?.length ?? 0) > (target.abstract?.length ?? 0)) {
+    target.abstract = other.abstract;
+    // El texto que se enseña va con su abstract
+    if (other.abstract_display) target.abstract_display = other.abstract_display;
+    else delete target.abstract_display;
+  }
   target.doi ??= normalizeDoi(other.doi);
   target.pmid ??= other.pmid;
   target.pmcid ??= other.pmcid;
