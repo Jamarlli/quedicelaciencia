@@ -37,6 +37,17 @@ describe("how it works, privacy and legal pages (#20)", () => {
     expect(withEmail).toContain('<a href="mailto:hola@example.org">hola@example.org</a>');
   });
 
+  it("are indexable and carry a description and the share image", async () => {
+    for (const path of ["/es/como-funciona", "/en/how-it-works", "/es/privacidad", "/en/privacy"]) {
+      const html = await (await get(path)).text();
+      expect(html, path).toMatch(/<meta name="description" content="[^"]{20,}">/);
+      expect(html, path).toContain('<meta property="og:type" content="website">');
+      expect(html, path).toContain('<meta property="og:image" content="https://x.test/og.png">');
+      expect(html, path).toContain(`<meta property="og:url" content="https://x.test${path}">`);
+      expect(html, path).not.toContain("noindex");
+    }
+  });
+
   it("they are in the sitemap", () => {
     const xml = sitemapXml("https://x.test", []);
     for (const p of ["/es/como-funciona", "/en/how-it-works", "/es/privacidad", "/en/privacy"]) expect(xml).toContain(`<loc>https://x.test${p}</loc>`);

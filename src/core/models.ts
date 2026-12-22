@@ -81,6 +81,8 @@ export interface Paper {
   via?: string | null;
   title: string;
   abstract: string;
+  // Lo que se enseña si no es el abstract tal cual (OpenAlex con huecos: hasta el primero, #91)
+  abstract_display?: string;
   doi?: string | null;
   pmid?: string | null;
   pmcid?: string | null;
@@ -142,8 +144,10 @@ export interface ReviewsSummary {
 
 export type Side = "support" | "neutral" | "against";
 
+export type VerdictLabel = "yes" | "likely_yes" | "mixed" | "no_evidence" | "no_effect" | "likely_no" | "no" | "insufficient";
+
 export interface Verdict {
-  label: string; // yes, likely_yes, mixed, no_evidence, no_effect, likely_no, no, insufficient
+  label: VerdictLabel;
   headline: string;
   explanation: string;
   certainty: string; // alta, moderada, baja, muy baja

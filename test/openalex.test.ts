@@ -25,6 +25,21 @@ describe("parsing", () => {
     expect(invertedToText({ a: [0], b: [3] })).toBe("a b"); // huecos en las posiciones
   });
 
+  it("shows the text up to the first gap without the unfinished sentence, but classifies the whole abstract", () => {
+    const work = (index: Record<string, number[]>) => parseWork({ id: "https://openalex.org/W1", title: "t", abstract_inverted_index: index })!;
+    // 30 palabras con punto al final, un hueco y el resto
+    const words = Array.from({ length: 34 }, (_, i) => (i === 29 ? "w29." : `w${i}`));
+    const gaps = work(Object.fromEntries(words.map((w, i) => [w, [i]]).filter((_, i) => i !== 30)));
+    expect(gaps.abstract).toBe(words.filter((_, i) => i !== 30).join(" "));
+    expect(gaps.abstract_display).toBe(words.slice(0, 30).join(" "));
+    // Un hueco antes de la primera frase entera: se enseña el texto con huecos, no un trozo
+    expect(work({ Milk: [0], intake: [1], "health.": [3], We: [4], "found.": [5] })).not.toHaveProperty("abstract_display");
+    const long = work(Object.fromEntries(Array.from({ length: 600 }, (_, i) => [`w${i}${i === 300 ? "." : ""}`, [i]])));
+    expect(long.abstract.split(" ")).toHaveLength(500);
+    expect(long.abstract_display!.endsWith("w300.")).toBe(true);
+    expect(work({ Milk: [0], "helps.": [1] })).not.toHaveProperty("abstract_display");
+  });
+
   it("maps a work to a paper", () => {
     const p = parseWork({
       id: "https://openalex.org/W123",

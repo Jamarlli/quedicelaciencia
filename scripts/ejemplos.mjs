@@ -3,6 +3,9 @@
 //
 //   node scripts/ejemplos.mjs analizar es|en   analiza las preguntas de scripts/ejemplos.json
 //   node scripts/ejemplos.mjs aprobar slug,slug   las pone en la galería de la portada y las indexa
+//   node scripts/ejemplos.mjs veredicto [slug,slug]  recalcula el veredicto guardado de las destacadas, sin
+//                                                   tocar la indexación (sin slugs, todas las de /api/gallery;
+//                                                   un slug que no estaba en la galería entra en ella)
 //   node scripts/ejemplos.mjs uso                 gasto de Jev y recuentos (sin datos de nadie)
 //
 // Variables: BASE_URL, ACCESS_KEY, ADMIN_KEY y, opcionales, EXHAUSTIVA=false (solo la rápida),
@@ -79,7 +82,7 @@ async function analyze(lang) {
         slug,
         verdict: await page.locator("#verdict h2").innerText().catch(() => ""),
         certainty: (await page.locator("#verdict .certainty").innerText().catch(() => "")).replace(/\s+/g, " ").trim(),
-        papers: await page.locator("#rows tr").count(),
+        papers: await page.locator("#rows > li").count(),
         minutes: ((Date.now() - started) / MINUTES).toFixed(1),
         error,
       });
@@ -97,6 +100,15 @@ async function approve(slugs) {
   for (const slug of slugs) {
     const { changed } = await admin(`/api/admin/searches/${slug}`, { method: "POST", body: JSON.stringify({ gallery: 1, indexable: true }) });
     console.log(slug, changed ? "aprobada" : "NO EXISTE");
+    if (!changed) process.exitCode = 1;
+  }
+}
+
+async function verdicts(slugs) {
+  if (!slugs.length) slugs = (await (await fetch(`${BASE}/api/gallery`)).json()).map((g) => g.slug);
+  for (const slug of slugs) {
+    const { changed } = await admin(`/api/admin/searches/${slug}`, { method: "POST", body: JSON.stringify({ gallery: 1 }) });
+    console.log(slug, changed ? "veredicto guardado" : "NO EXISTE");
     if (!changed) process.exitCode = 1;
   }
 }
@@ -124,5 +136,6 @@ else if (mode === "aprobar") {
   if (!slugs.length) throw new Error("Indica los slugs que aprobar, separados por comas");
   await approve(slugs);
 }
+else if (mode === "veredicto") await verdicts(arg.split(",").map((s) => s.trim()).filter(Boolean));
 else if (mode === "uso") await usage();
-else throw new Error("Uso: node scripts/ejemplos.mjs analizar es|en · aprobar slug,slug · uso");
+else throw new Error("Uso: node scripts/ejemplos.mjs analizar es|en · aprobar slug,slug · veredicto [slug,slug] · uso");

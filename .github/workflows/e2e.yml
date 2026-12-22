@@ -1,0 +1,31 @@
+name: E2E
+
+# Tests de navegador contra `wrangler dev` con el backend fake (Europe PMC real, sin coste de Jev)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1" # lunes a las 05:00 UTC
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          E2E_BROWSER_CHANNEL: none
+          # wrangler dev usa el traductor de Workers AI en remoto (cupo gratuito): sin token no arranca
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
