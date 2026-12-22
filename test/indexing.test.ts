@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { assess } from "../src/core/evidence";
 import { SearchSession } from "../src/core/pipeline";
 import { createApp } from "../src/worker/app";
+import { getSettings } from "../src/worker/config";
+import { type GalleryRow, saveVerdict, searchForPage } from "../src/worker/db";
 import { AUTO_INDEX_MIN_RELEVANT, autoIndexable, isBlocked, robotsTxt, shouldIndex, sitemapXml } from "../src/worker/indexing";
 import { localD1 } from "./d1";
 import { EPMC, json, localApi, mockFetch, noSleep, testEnv } from "./helpers";
@@ -73,6 +76,19 @@ describe("admin panel, sitemap and gallery", () => {
     expect(await (await app().request("https://x.test/en/q/does-tea-improve-sleep", {}, env())).text()).toContain('<meta name="robots" content="index, follow">');
     const gallery = (await (await app().request("/api/gallery", {}, env())).json()) as { slug: string }[];
     expect(gallery.map((g) => g.slug)).toContain("does-tea-improve-sleep");
+
+    // La galería trae el veredicto de su página (#91), y pintar la página lo actualiza si ha cambiado
+    const expected = async () => {
+      const s = (await searchForPage(DB, "does-tea-improve-sleep", getSettings(env()).jevModel))!;
+      const v = assess(s.results);
+      return { label: v.label, certainty: v.certainty, n_relevant: s.n_relevant };
+    };
+    const featured = async () => ((await (await app().request("/api/gallery", {}, env())).json()) as GalleryRow[]).find((g) => g.slug === "does-tea-improve-sleep");
+    expect(await featured()).toEqual({ slug: "does-tea-improve-sleep", question: "Does tea improve sleep?", ...(await expected()) });
+    await saveVerdict(DB, "does-tea-improve-sleep", { label: "yes", certainty: "baja", relevant: 99 });
+    expect(await featured()).toMatchObject({ label: "yes", n_relevant: 99 });
+    await app().request("https://x.test/es/q/does-tea-improve-sleep", {}, env());
+    expect(await featured()).toMatchObject(await expected());
 
     // Oculta: fuera del sitemap y de la galería aunque siga aprobada
     await admin("/api/admin/searches/does-tea-improve-sleep", { method: "POST", body: JSON.stringify({ gallery: -1 }) });

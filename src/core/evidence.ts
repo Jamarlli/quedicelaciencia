@@ -6,7 +6,7 @@
  * sistemática: resume lo que dicen los abstracts analizados.
  */
 
-import type { Classification, PaperResult, ReviewsSummary, Side, Verdict } from "./models";
+import type { Classification, PaperResult, ReviewsSummary, Side, Verdict, VerdictLabel } from "./models";
 import { applyReliability } from "./reliability";
 
 // Cuánto pesa cada diseño de estudio (jerarquía de la evidencia)
@@ -105,7 +105,7 @@ function headline(
   score: number,
   side: Side | null,
   byAnswer: Record<string, number>,
-): [string, string] {
+): [VerdictLabel, string] {
   if (side === "neutral") {
     // La mayoría no concluye nada: ausencia de pruebas, no "evidencia dividida"
     return ["no_evidence", "No hay pruebas sólidas: la mayoría de estudios no son concluyentes"];

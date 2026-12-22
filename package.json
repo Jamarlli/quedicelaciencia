@@ -6,13 +6,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build:client": "esbuild src/client/main.ts --bundle --format=esm --target=es2022 --minify --sourcemap --outfile=public/app.js && esbuild src/client/admin.ts --bundle --format=esm --target=es2022 --minify --outfile=public/admin/admin.js",
+    "build:client": "esbuild src/client/main.ts --bundle --format=esm --target=es2022 --minify --sourcemap --outfile=public/app.js && esbuild src/client/admin.ts --bundle --format=esm --target=es2022 --minify --outfile=public/admin/admin.js && node scripts/portada-en.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "entities": "^8.1.0",

@@ -37,26 +37,40 @@ interface Work {
 // Un abstract real tiene 150-350 palabras; OpenAlex a veces guarda como "abstract" trozos
 // del texto completo (miles de palabras) y reconstruirlos entero se come la CPU del Worker
 export const MAX_ABSTRACT_WORDS = 500;
+const MIN_DISPLAY_WORDS = 25;
 
-/** OpenAlex guarda el abstract como índice invertido {palabra: [posiciones]}. */
-export function invertedToText(index: Record<string, number[]>, maxWords = MAX_ABSTRACT_WORDS): string {
+/**
+ * OpenAlex guarda el abstract como índice invertido {palabra: [posiciones]}. En una pasada da el
+ * texto (el que se clasifica, saltando los huecos) y el que se enseña: del texto completo guardado
+ * como abstract solo conserva unas 250 palabras distintas y deja huecos donde iban las demás, así
+ * que se lee hasta el primer hueco (o hasta `maxWords`) y, si se corta, sin la frase a medias.
+ */
+export function invertedToTexts(index: Record<string, number[]>, maxWords = MAX_ABSTRACT_WORDS): { text: string; display: string } {
   const words: string[] = new Array(maxWords);
   let last = -1;
+  let cut = false;
   for (const word in index) {
     for (const pos of index[word]!) {
       if (pos < maxWords) {
         words[pos] = word;
         if (pos > last) last = pos;
-      }
+      } else cut = true;
     }
   }
   let text = "";
+  let head: string | null = null;
   for (let i = 0; i <= last; i++) {
     const w = words[i];
-    if (w !== undefined) text += text ? ` ${w}` : w;
+    if (w === undefined) head ??= text;
+    else text += text ? ` ${w}` : w;
   }
-  return text;
+  if (head === null && !cut) return { text, display: text };
+  // Sin una frase entera de cierta longitud antes del hueco, mejor el texto con huecos que un trozo
+  const sentence = (head ?? text).match(/^.*[.!?](?= |$)/)?.[0];
+  return { text, display: sentence && sentence.split(" ").length >= MIN_DISPLAY_WORDS ? sentence : text };
 }
+
+export const invertedToText = (index: Record<string, number[]>, maxWords = MAX_ABSTRACT_WORDS) => invertedToTexts(index, maxWords).text;
 
 const lastSegment = (url?: string | null) => url?.split("/").filter(Boolean).at(-1) ?? null;
 
@@ -67,8 +81,10 @@ export const MAX_DISTINCT_WORDS = 1200;
 export function parseWork(w: Work): Paper | null {
   if (!w.id || !w.title || !w.abstract_inverted_index) return null;
   if (Object.keys(w.abstract_inverted_index).length > MAX_DISTINCT_WORDS) return null;
-  const abstract = stripHtml(invertedToText(w.abstract_inverted_index));
+  const texts = invertedToTexts(w.abstract_inverted_index);
+  const abstract = stripHtml(texts.text);
   if (!abstract) return null;
+  const display = stripHtml(texts.display);
   const paper: Paper = {
     source_id: `OA:${lastSegment(w.id)}`,
     source: "openalex",
@@ -86,6 +102,8 @@ export function parseWork(w: Work): Paper | null {
     oa_url: w.open_access?.oa_url ?? null,
     keywords: (w.keywords ?? []).map((k) => k.display_name).filter((x): x is string => !!x),
   };
+  // Solo si difiere, para no guardar dos veces el mismo texto
+  if (display && display !== abstract) paper.abstract_display = display;
   paper.url = paperUrl(paper) ?? w.id;
   return paper;
 }

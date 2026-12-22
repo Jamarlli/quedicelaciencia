@@ -62,5 +62,7 @@ export function excerpt(abstract: string, max = EXCERPT_MAX): string {
 /** El paper tal como se puede guardar o mostrar: abstract completo solo con licencia abierta. */
 export function withPublicAbstract(p: Paper): Paper {
   if (isOpenLicense(p.license) || !p.abstract || p.abstract.length <= EXCERPT_MAX) return p;
-  return { ...p, abstract: excerpt(p.abstract), abstract_is_excerpt: true };
+  // Un solo extracto, del texto sin huecos si lo hay
+  const { abstract_display, ...rest } = p;
+  return { ...rest, abstract: excerpt(abstract_display || p.abstract), abstract_is_excerpt: true };
 }

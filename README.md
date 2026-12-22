@@ -69,8 +69,6 @@ npm test && npm run typecheck
 
 Deployment, limits and the admin panel are described in the [Spanish README](README.es.md#despliegue).
 
-Development happens in a private repository, which also deploys the site; this one is updated from it with each release, so its history starts here.
-
 ## Credits
 
 [Europe PMC](https://europepmc.org) (EMBL-EBI), [OpenAlex](https://openalex.org) (OurResearch, with Unpaywall data), [Semantic Scholar](https://www.semanticscholar.org) (AI2), [arXiv](https://arxiv.org) (*thank you to arXiv for use of its open access interoperability*), [NCBI](https://www.ncbi.nlm.nih.gov) (MeSH, E-utilities), [Wikidata](https://www.wikidata.org), [MyMemory](https://mymemory.translated.net), classification by [Jev](https://typesafe.ai) (TypeSafe), hosting by [Cloudflare](https://www.cloudflare.com).

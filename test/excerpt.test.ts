@@ -47,5 +47,10 @@ describe("abstract excerpt (#21)", () => {
     const closed = withPublicAbstract(p);
     expect(closed.abstract_is_excerpt).toBe(true);
     expect(closed.abstract.length).toBeLessThanOrEqual(EXCERPT_MAX);
+    // Un solo extracto, del texto sin huecos
+    const shown = withPublicAbstract({ ...p, abstract: `${LONG} gap gap`, abstract_display: LONG });
+    expect(shown.abstract).toBe(closed.abstract);
+    expect(shown).not.toHaveProperty("abstract_display");
+    expect(withPublicAbstract({ ...p, license: "cc by", abstract_display: LONG }).abstract_display).toBe(LONG);
   });
 });

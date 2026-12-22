@@ -6,13 +6,14 @@
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
+import { assess } from "../core/evidence";
 import { looksSpanish } from "../core/language";
 import { type AppConfig, type Classification, DEFAULT_SOURCES, type Paper, type Plan, SOURCES, type SortOrder, type SourceName, normalizeDoi } from "../core/models";
 import { QueryError, extractTerms, groupClause, queriesFromGroups } from "../core/query";
 import { assignTopics, buildGroups, detectField, filterRelatedTopics } from "./expand";
 import { classifyPaper, modelKey } from "./classify";
 import { type Env, type FetchFn, type Settings, getSettings } from "./config";
-import { deleteSlug, gallerySlugs, indexedSlugs, listSlugs, setSlugFlags, FEEDBACK_ANSWERS, type FeedbackAnswer, listFeedback, saveFeedback, searchForPage, cachedClassifications, createSearch, findRecentSearch, getSearchRaw, normalizeQuestion, paperKey, saveClassified } from "./db";
+import { deleteSlug, gallerySlugs, indexedSlugs, listSlugs, saveVerdict, setSlugFlags, FEEDBACK_ANSWERS, type FeedbackAnswer, listFeedback, saveFeedback, searchForPage, cachedClassifications, createSearch, findRecentSearch, getSearchRaw, normalizeQuestion, paperKey, saveClassified } from "./db";
 import { DecisionError, type DecisionModel } from "./decision/base";
 import { FakeBackend } from "./decision/fake";
 import { JevBackend } from "./decision/jev";
@@ -121,6 +122,7 @@ function paper(v: unknown): Paper {
     source_id: p.source_id,
     title: p.title.slice(0, 1000),
     abstract: p.abstract.slice(0, MAX_ABSTRACT_CHARS),
+    abstract_display: typeof p.abstract_display === "string" ? p.abstract_display.slice(0, MAX_ABSTRACT_CHARS) : undefined,
     publication_types: Array.isArray(p.publication_types) ? p.publication_types.map(String) : [],
   };
 }
@@ -616,6 +618,14 @@ export function createApp(deps: { fetchFn?: FetchFn } = {}) {
     if (gallery !== undefined && gallery !== -1 && gallery !== 0 && gallery !== 1) throw new HttpError(422, "«gallery» debe ser -1, 0 o 1");
     if (body.indexable !== undefined && typeof body.indexable !== "boolean") throw new HttpError(422, "«indexable» debe ser true o false");
     const changed = await setSlugFlags(db, slug, { indexable: body.indexable as boolean | undefined, gallery: gallery as -1 | 0 | 1 | undefined });
+    // Veredicto para la galería, una vez por aprobación
+    if (gallery === 1) {
+      const search = await searchForPage(db, slug, getSettings(c.env ?? {}).jevModel);
+      if (search) {
+        const v = assess(search.results);
+        await saveVerdict(db, slug, { label: v.label, certainty: v.certainty, relevant: search.n_relevant });
+      }
+    }
     return c.json({ changed });
   });
   app.delete("/api/admin/searches/:slug", async (c) => {
@@ -688,8 +698,20 @@ export function createApp(deps: { fetchFn?: FetchFn } = {}) {
     const s = getSettings(c.env ?? {});
     const html = c.env?.DB
       ? await edgeCached(`page/${lang}/${slug}`, async () => {
-          const search = await searchForPage(c.env!.DB!, slug, s.jevModel);
-          return { html: search ? renderQuestionPage(search, lang, origin, slug, s.autoIndex) : null, notice: search ? undefined : "missing" };
+          const db = c.env!.DB!;
+          const search = await searchForPage(db, slug, s.jevModel);
+          if (!search) return { html: null, notice: "missing" };
+          const v = assess(search.results);
+          // Si el veredicto de una pregunta de la galería ha cambiado, se guarda el nuevo (sin retrasar la página)
+          if (search.gallery === 1 && search.stored_verdict !== `${v.label}|${v.certainty}|${search.n_relevant}`) {
+            const p = saveVerdict(db, slug, { label: v.label, certainty: v.certainty, relevant: search.n_relevant }).catch((e) => console.error("saveVerdict", e));
+            try {
+              c.executionCtx.waitUntil(p);
+            } catch {
+              await p;
+            }
+          }
+          return { html: renderQuestionPage(search, lang, origin, slug, s.autoIndex, v) };
         }, PAGE_TTL_SECONDS)
       : { html: null };
     if (!html.html) return c.html(renderMissingPage(lang, origin, slug), 404);

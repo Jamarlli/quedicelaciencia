@@ -33,6 +33,13 @@ describe("translations (#16)", () => {
     for (const k of keys) expect(DICTIONARIES.es, k).toHaveProperty(k);
   });
 
+  it("every example is a saved question, so clicking it never starts a paid search", () => {
+    const saved = JSON.parse(readFileSync(new URL("../scripts/ejemplos.json", import.meta.url), "utf-8")) as Record<"es" | "en", string[]>;
+    const examples = Object.keys(DICTIONARIES.es).filter((k) => /^ex\.\d+$/.test(k)) as I18nKey[];
+    expect(examples).toHaveLength(4);
+    for (const lang of ["es", "en"] as const) for (const k of examples) expect(saved[lang], `${lang} ${k}`).toContain(DICTIONARIES[lang][k]);
+  });
+
   it("interpolates parameters and picks the language from a tag", () => {
     expect(t("en", "progress.classifying", { classified: 3, found: 10 })).toBe("Classifying 3 of 10 papers…");
     expect(toLang("es-ES,es;q=0.9")).toBe("es");

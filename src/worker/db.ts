@@ -9,7 +9,7 @@
 import { paperKeys } from "../core/dedupe";
 import { withPublicAbstract } from "../core/excerpt";
 import { slugify } from "../core/slug";
-import type { Classification, Paper, PaperResult, Plan } from "../core/models";
+import type { Classification, Paper, PaperResult, Plan, VerdictLabel } from "../core/models";
 
 // D1 admite hasta 100 parámetros por consulta: filas por INSERT según columnas
 const MAX_PARAMS = 100;
@@ -217,6 +217,9 @@ export interface PageSearch {
   // Indexación y galería de la pregunta (#18): aprobada para buscadores / oculta
   approved: boolean;
   hidden: boolean;
+  // Marca de la galería y veredicto guardado («etiqueta|certeza|relevantes», #91)
+  gallery: number;
+  stored_verdict: string | null;
   results: PaperResult[];
 }
 
@@ -227,6 +230,8 @@ export interface PageSearch {
  * comía el límite de 10 ms de CPU del Worker.
  */
 export const PAGE_MAX_PAPERS = 200;
+// Los de más peso, los que la página enseña con su extracto: solo esos traen el abstract
+export const PAGE_EXCERPTS = 10;
 
 // Clave de modelo de la clasificación según la disciplina guardada en el plan (ver classify.modelKey)
 const MODEL_OF = "? || CASE WHEN json_extract(s.plan, '$.field') = 'physical' THEN '+physical2' ELSE '' END";
@@ -234,7 +239,7 @@ const MODEL_OF = "? || CASE WHEN json_extract(s.plan, '$.field') = 'physical' TH
 /**
  * La mejor búsqueda guardada de un slug (exhaustiva si la hay; si no, la de más papers) con
  * solo lo que usan el veredicto, el resumen y la página. SQLite filtra, ordena y monta el JSON:
- * ni abstracts ni probabilidades viajan al Worker.
+ * ni probabilidades ni más abstracts que los de los papers con extracto viajan al Worker.
  */
 export async function searchForPage(db: D1Database, slug: string, model: string): Promise<PageSearch | null> {
   const row = await db
@@ -259,12 +264,17 @@ export async function searchForPage(db: D1Database, slug: string, model: string)
          'updated_at', s.updated_at,
          'approved', json(CASE WHEN (SELECT MAX(indexable) FROM searches WHERE slug = s.slug) = 1 THEN 'true' ELSE 'false' END),
          'hidden', json(CASE WHEN (SELECT MIN(gallery) FROM searches WHERE slug = s.slug) = -1 THEN 'true' ELSE 'false' END),
+         'gallery', (SELECT MAX(gallery) FROM searches WHERE slug = s.slug),
+         'stored_verdict', (SELECT MAX(verdict_label) || '|' || MAX(verdict_certainty) || '|' || MAX(verdict_relevant) FROM searches WHERE slug = s.slug),
          'n_analyzed', (SELECT COUNT(*) FROM classified),
          'n_relevant', (SELECT COUNT(*) FROM classified WHERE json_extract(classification, '$.answer') != 'not_addressed'),
          'results', (
            SELECT json_group_array(json_object(
              'paper', json_object(
-               'source_id', json_extract(x.paper, '$.source_id'), 'title', json_extract(x.paper, '$.title'), 'abstract', '',
+               'source_id', json_extract(x.paper, '$.source_id'), 'title', json_extract(x.paper, '$.title'),
+               'abstract', CASE WHEN x.rn <= ${PAGE_EXCERPTS} THEN COALESCE(json_extract(x.paper, '$.abstract'), '') ELSE '' END,
+               'abstract_display', CASE WHEN x.rn <= ${PAGE_EXCERPTS} THEN COALESCE(json_extract(x.paper, '$.abstract_display'), '') ELSE '' END,
+               'journal', json_extract(x.paper, '$.journal'),
                'year', json_extract(x.paper, '$.year'), 'url', json_extract(x.paper, '$.url'), 'oa_url', json_extract(x.paper, '$.oa_url'),
                'authors', substr(COALESCE(json_extract(x.paper, '$.authors'), ''), 1, 300),
                'publication_types', json(CASE WHEN json_extract(x.paper, '$.publication_types') LIKE '%etracted%'
@@ -278,9 +288,11 @@ export async function searchForPage(db: D1Database, slug: string, model: string)
                'design_confidence', 0, 'answer_probabilities', json('{}'), 'design_probabilities', json('{}')),
              'error', NULL))
            FROM (
-             SELECT paper, classification FROM classified
+             SELECT paper, classification,
+                    ROW_NUMBER() OVER (ORDER BY json_extract(classification, '$.weight') DESC, json_extract(paper, '$.source_id')) AS rn
+               FROM classified
               WHERE json_extract(classification, '$.answer') != 'not_addressed'
-              ORDER BY json_extract(classification, '$.weight') DESC
+              ORDER BY rn
               LIMIT ${PAGE_MAX_PAPERS}
            ) x
          )
@@ -418,14 +430,32 @@ export async function indexedSlugs(db: D1Database): Promise<{ slug: string; upda
   return results;
 }
 
-/** Galería de portada: preguntas aprobadas, las más recientes primero. */
-export async function gallerySlugs(db: D1Database, limit = 12): Promise<{ slug: string; question: string }[]> {
+export interface GalleryRow {
+  slug: string;
+  question: string;
+  // Veredicto guardado (null en las preguntas aprobadas antes de #91 hasta que se recalcula)
+  label: VerdictLabel | null;
+  certainty: string | null;
+  n_relevant: number | null;
+}
+
+/** Galería de portada: preguntas aprobadas, las más recientes primero (la portada filtra por idioma). */
+export async function gallerySlugs(db: D1Database, limit = 48): Promise<GalleryRow[]> {
   const { results } = await db
     .prepare(
-      `SELECT slug, MAX(question) AS question FROM searches WHERE slug IS NOT NULL
+      `SELECT slug, MAX(question) AS question, MAX(verdict_label) AS label, MAX(verdict_certainty) AS certainty, MAX(verdict_relevant) AS n_relevant
+         FROM searches WHERE slug IS NOT NULL
         GROUP BY slug HAVING MAX(gallery) = 1 AND MIN(gallery) != -1 ORDER BY MAX(updated_at) DESC LIMIT ?`,
     )
     .bind(limit)
-    .all<{ slug: string; question: string }>();
+    .all<GalleryRow>();
   return results;
+}
+
+/** Guarda el veredicto de una pregunta (todas sus búsquedas) para la galería. */
+export async function saveVerdict(db: D1Database, slug: string, v: { label: VerdictLabel; certainty: string; relevant: number }): Promise<void> {
+  await db
+    .prepare("UPDATE searches SET verdict_label = ?, verdict_certainty = ?, verdict_relevant = ? WHERE slug = ?")
+    .bind(v.label, v.certainty, v.relevant, slug)
+    .run();
 }
