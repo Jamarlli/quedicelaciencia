@@ -286,5 +286,6 @@ it("a question's page reads only its own papers, not those of every search (D1 d
   const spy = { prepare: (s: string) => ((sql = s), DB.prepare(s)) } as unknown as D1Database;
   await searchForPage(spy, "x", "jev-latest");
   const plan = (await DB.prepare(`EXPLAIN QUERY PLAN ${sql}`).bind("x", "jev-latest").all<{ detail: string }>()).results;
-  expect(plan.map((r) => r.detail).filter((d) => /^SCAN sp\b/.test(d))).toEqual([]);
+  // Ninguna tabla de verdad se recorre entera (s es la búsqueda elegida, ya filtrada por slug)
+  expect(plan.map((r) => r.detail).filter((d) => /^SCAN (sp|p|c|searches|papers|classifications|search_papers)\b/.test(d))).toEqual([]);
 });
