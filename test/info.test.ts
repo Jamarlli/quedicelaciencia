@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createApp } from "../src/worker/app";
 import { sitemapXml } from "../src/worker/indexing";
+import { CONTADOR } from "../src/worker/layout";
 import { mockFetch, testEnv } from "./helpers";
 
 const get = (path: string, env = testEnv()) => createApp({ fetchFn: mockFetch({}).fn }).request(`https://x.test${path}`, {}, env);
@@ -19,7 +20,8 @@ describe("how it works, privacy and legal pages (#20)", () => {
       const html = await resp.text();
       expect(html).toContain(`<html lang="${lang}">`);
       expect(html).toContain(text);
-      expect(html).not.toContain("<script");
+      expect(html).toContain(CONTADOR);
+      expect(html.replace(CONTADOR, "")).not.toContain("<script");
       expect(html).toMatch(/hreflang="(es|en)"/);
     }
   });

@@ -8,6 +8,7 @@ import type { PaperResult } from "../src/core/models";
 import { SearchSession } from "../src/core/pipeline";
 import { slugify } from "../src/core/slug";
 import { createApp } from "../src/worker/app";
+import { CONTADOR } from "../src/worker/layout";
 import type { PageSearch } from "../src/worker/db";
 import { renderQuestionPage } from "../src/worker/page";
 import { localD1 } from "./d1";
@@ -62,7 +63,8 @@ describe("question page (#17)", () => {
     expect(html).toMatch(/<meta property="og:image" content="https:\/\/paper\.test\/og\/es-[a-z_]+\.png">/);
     expect(html).toContain('<link rel="alternate" hreflang="en" href="https://paper.test/en/q/la-leche-es-buena-para-los-huesos">');
     expect(html).toContain('<meta name="robots" content="noindex">');
-    expect(html).not.toContain("<script");
+    expect(html).toContain(CONTADOR);
+    expect(html.replace(CONTADOR, "")).not.toContain("<script");
     // Los de más peso llegan con su extracto (#91)
     expect(html).toContain('<blockquote lang="en">“Milk improved bone density.”</blockquote>');
     expect(html.match(/<blockquote/g)!.length).toBeLessThanOrEqual(10);

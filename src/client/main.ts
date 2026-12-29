@@ -14,6 +14,13 @@ import { openalexSearch } from "./openalex";
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
+// El contador de visitas (public/index.html)
+declare global {
+  interface Window {
+    contador?: { evento(nombre: string, dato?: string): void };
+  }
+}
+
 let data: AnalysisResult | null = null;
 let filter: string | null = null;
 let running: AbortController | null = null;
@@ -359,6 +366,7 @@ $("form").addEventListener("submit", (e) => {
   e.preventDefault();
   // Las opciones se pliegan al buscar: la caja vuelve a ocupar una línea
   ($("options") as HTMLDetailsElement).open = false;
+  window.contador?.evento("pregunta");
   startSearch(false);
 });
 
