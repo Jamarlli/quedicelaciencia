@@ -159,6 +159,7 @@ function privacy(lang: Lang, email: string, analytics = false): { title: string;
   <li><b>Las preguntas y sus resultados</b>: los papers encontrados (con un extracto del abstract, salvo licencia abierta) y sus clasificaciones. Sirven para no repetir el trabajo (una misma pregunta se reutiliza durante 30 días, y las destacadas en la portada, mientras lo estén) y para la página propia de cada pregunta.</li>
   <li><b>Los reportes de «¿Mal clasificado?»</b>: la respuesta que propones y, si lo escribes, tu comentario.</li>
   <li><b>Contadores de uso por hora</b>, para limitar abusos. No guardamos tu IP: solo un resumen cifrado (hash) con una clave secreta que cambia cada día, que no permite identificarte ni seguirte de un día a otro. Se borran a los dos días.</li>
+  <li><b>Un contador de visitas</b> propio: la página que abres, la web de la que vienes, el país, si es móvil u ordenador, el tiempo que la tienes a la vista y si haces una pregunta (no su texto). Tampoco guarda tu IP ni usa cookies: cada visitante es un hash con una clave que cambia cada día.</li>
   <li><b>El gasto agregado</b> de los servicios de pago, sin relación con ninguna persona.</li>
 </ul>
 
@@ -200,6 +201,7 @@ function privacy(lang: Lang, email: string, analytics = false): { title: string;
   <li><b>Questions and their results</b>: the papers found (with an excerpt of the abstract, unless its license is open) and their classifications. They avoid repeating work (the same question is reused for 30 days, and featured questions on the home page for as long as they are featured) and power each question's own page.</li>
   <li><b>“Wrong classification?” reports</b>: the answer you propose and, if you write one, your comment.</li>
   <li><b>Hourly usage counters</b>, to limit abuse. We do not store your IP: only an encrypted digest (hash) with a secret key that changes every day, which cannot identify you or follow you from one day to the next. They are deleted after two days.</li>
+  <li><b>Our own visit counter</b>: the page you open, the website you come from, your country, whether you use a phone or a computer, how long the page is on screen and whether you ask a question (not its text). It does not store your IP or use cookies either: each visitor is a hash with a key that changes every day.</li>
   <li><b>Aggregate spending</b> on paid services, not linked to anyone.</li>
 </ul>
 

@@ -33,7 +33,7 @@ describe("how it works, privacy and legal pages (#20)", () => {
 
   it("privacy lists what is and is not stored, the services involved and the contact", async () => {
     const html = await (await get("/es/privacidad")).text();
-    for (const s of ["No guardamos tu IP", "hash", "TypeSafe", "MyMemory", "Cloudflare", "No escribas datos personales"]) expect(html, s).toContain(s);
+    for (const s of ["No guardamos tu IP", "hash", "contador de visitas", "TypeSafe", "MyMemory", "Cloudflare", "No escribas datos personales"]) expect(html, s).toContain(s);
     expect(html).toContain("se publicará aquí antes del lanzamiento");
     const withEmail = await (await get("/en/privacy", testEnv({ CONTACT_EMAIL: "hola@example.org" }))).text();
     expect(withEmail).toContain('<a href="mailto:hola@example.org">hola@example.org</a>');
