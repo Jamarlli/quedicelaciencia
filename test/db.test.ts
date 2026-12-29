@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Paper } from "../src/core/models";
 import { SearchSession } from "../src/core/pipeline";
 import { createApp } from "../src/worker/app";
-import { type StoredSearch, normalizeQuestion, paperKey, setSlugFlags } from "../src/worker/db";
+import { type StoredSearch, normalizeQuestion, paperKey, searchForPage, setSlugFlags } from "../src/worker/db";
 import { localD1 } from "./d1";
 import { type Call, EPMC, JEV, json, localApi, mockFetch, noSleep, testEnv } from "./helpers";
 
@@ -279,4 +279,12 @@ it("a question approved for the home gallery does not expire", async () => {
   // Oculta de la galería, vuelve a caducar
   await setSlugFlags(DB, saved.slug!, { gallery: -1 });
   expect((await localApi(mockFetch({ [EPMC]: epmc(12) }).fn, env).plan({ question })).cached).toBeUndefined();
+});
+
+it("a question's page reads only its own papers, not those of every search (D1 daily read limit)", async () => {
+  let sql = "";
+  const spy = { prepare: (s: string) => ((sql = s), DB.prepare(s)) } as unknown as D1Database;
+  await searchForPage(spy, "x", "jev-latest");
+  const plan = (await DB.prepare(`EXPLAIN QUERY PLAN ${sql}`).bind("x", "jev-latest").all<{ detail: string }>()).results;
+  expect(plan.map((r) => r.detail).filter((d) => /^SCAN sp\b/.test(d))).toEqual([]);
 });
