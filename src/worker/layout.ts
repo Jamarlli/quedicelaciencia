@@ -12,6 +12,9 @@ export const HEAD_LINKS = `<link rel="icon" href="/favicon.svg" type="image/svg+
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">`;
 
+/** Contador de visitas propio, el mismo que la portada: sin cookies. */
+export const CONTADOR = `<script async src="https://contador.jamarlli.workers.dev/c.js" data-sitio="quedicelaciencia"></script>`;
+
 /** Principio del documento hasta `</head>`: título, descripción, indexación, idiomas y metadatos para compartir. */
 export function headHtml(o: {
   lang: Lang;
@@ -50,7 +53,8 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(o.alternat
 <meta name="twitter:title" content="${esc(o.title)}">
 <meta name="twitter:description" content="${esc(o.description)}">
 <meta name="twitter:image" content="${og}">
-${HEAD_LINKS}${o.style ? `\n<style>${o.style}</style>` : ""}
+${HEAD_LINKS}
+${CONTADOR}${o.style ? `\n<style>${o.style}</style>` : ""}
 </head>`;
 }
 

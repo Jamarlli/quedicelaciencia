@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createApp } from "../src/worker/app";
 import { sitemapXml } from "../src/worker/indexing";
+import { CONTADOR } from "../src/worker/layout";
 import { mockFetch, testEnv } from "./helpers";
 
 const get = (path: string, env = testEnv()) => createApp({ fetchFn: mockFetch({}).fn }).request(`https://x.test${path}`, {}, env);
@@ -19,7 +20,8 @@ describe("how it works, privacy and legal pages (#20)", () => {
       const html = await resp.text();
       expect(html).toContain(`<html lang="${lang}">`);
       expect(html).toContain(text);
-      expect(html).not.toContain("<script");
+      expect(html).toContain(CONTADOR);
+      expect(html.replace(CONTADOR, "")).not.toContain("<script");
       expect(html).toMatch(/hreflang="(es|en)"/);
     }
   });
@@ -31,7 +33,7 @@ describe("how it works, privacy and legal pages (#20)", () => {
 
   it("privacy lists what is and is not stored, the services involved and the contact", async () => {
     const html = await (await get("/es/privacidad")).text();
-    for (const s of ["No guardamos tu IP", "hash", "TypeSafe", "MyMemory", "Cloudflare", "No escribas datos personales"]) expect(html, s).toContain(s);
+    for (const s of ["No guardamos tu IP", "hash", "contador de visitas", "TypeSafe", "MyMemory", "Cloudflare", "No escribas datos personales"]) expect(html, s).toContain(s);
     expect(html).toContain("se publicará aquí antes del lanzamiento");
     const withEmail = await (await get("/en/privacy", testEnv({ CONTACT_EMAIL: "hola@example.org" }))).text();
     expect(withEmail).toContain('<a href="mailto:hola@example.org">hola@example.org</a>');
