@@ -13,7 +13,7 @@ export const HEAD_LINKS = `<link rel="icon" href="/favicon.svg" type="image/svg+
 <link rel="stylesheet" href="/site.css">`;
 
 /** Contador de visitas propio, el mismo que la portada: sin cookies. */
-export const CONTADOR = `<script defer src="https://contador.jamarlli.workers.dev/c.js" data-sitio="quedicelaciencia"></script>`;
+export const CONTADOR = `<script async src="https://contador.jamarlli.workers.dev/c.js" data-sitio="quedicelaciencia"></script>`;
 
 /** Principio del documento hasta `</head>`: título, descripción, indexación, idiomas y metadatos para compartir. */
 export function headHtml(o: {
