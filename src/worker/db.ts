@@ -251,9 +251,11 @@ export async function searchForPage(db: D1Database, slug: string, model: string)
           LIMIT 1
        ),
        classified AS (
+         -- CROSS: empieza por la búsqueda elegida. Sin él, SQLite recorría search_papers entera en cada
+         -- recuento (~148.000 filas leídas por página, el límite diario de D1 se iba en unas 35 visitas)
          SELECT p.data AS paper, c.data AS classification
            FROM best s
-           JOIN search_papers sp ON sp.search_id = s.id
+           CROSS JOIN search_papers sp ON sp.search_id = s.id
            JOIN papers p ON p.key = sp.paper_key
            JOIN classifications c
              ON c.paper_key = sp.paper_key AND c.question_norm = s.question_norm AND c.model = ${MODEL_OF}
